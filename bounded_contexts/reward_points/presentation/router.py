@@ -91,6 +91,7 @@ from bounded_contexts.reward_points.presentation.dependencies import (
     SuggestReasonsDep,
     ViewFamilyDep,
     ViewLedgerDep,
+    ViewRewardEventDep,
     ViewRewardEventsDep,
 )
 from bounded_contexts.reward_points.presentation.schemas import (
@@ -120,6 +121,7 @@ from bounded_contexts.reward_points.presentation.schemas import (
     RewardEventBoardResponse,
     RewardEventCreateRequest,
     RewardEventDeadlineRequest,
+    RewardEventPageResponse,
     RewardEventResponse,
     StickerResponse,
     TemporaryPasswordResponse,
@@ -889,6 +891,24 @@ def view_reward_events(
         display_name=dto.display_name,
         can_modify=dto.can_modify,
         events=[_to_reward_event(event) for event in dto.events],
+    )
+
+
+@router.get(_event_path("/{event_id}"), response_model=RewardEventPageResponse)
+def view_reward_event(
+    *, ledger_id: int, event_id: int, use_case: ViewRewardEventDep, principal: PointViewer
+) -> RewardEventPageResponse:
+    """Return one event for its own page (bookmarks, NFC tags; task #1144).
+
+    Same reach as the board. A deleted event or one on another ledger is 404
+    ``reward_event_not_found``.
+    """
+    dto = use_case.execute(ledger_id=ledger_id, event_id=event_id, account_id=principal.user_id)
+    return RewardEventPageResponse(
+        ledger_id=dto.ledger_id,
+        display_name=dto.display_name,
+        can_modify=dto.can_modify,
+        event=_to_reward_event(dto.event),
     )
 
 

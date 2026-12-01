@@ -654,5 +654,18 @@
   "pet.hatchedTitle": "うまれたよ！",
   "display.petHatched": "{name} の ペットが うまれた！",
   "display.petCared": "{name} の ペットが おせわして もらったよ（{care}）！",
-  "error.pet_not_hatched": "まだ たまごなので、おせわは できません。画面を読み直してください。"
+  "error.pet_not_hatched": "まだ たまごなので、おせわは できません。画面を読み直してください。",
+  "events.listHint": "イベントを選ぶと、そのイベントのページが開きます。シールはそのページで貼ります。",
+  "events.toFamilies": "家族の一覧へ",
+  "events.backToList": "イベントの一覧へ",
+  "events.pageTitle": "{name} のイベント",
+  "events.pageUnavailableTitle": "このイベントは開けません",
+  "events.pageMissing": "このイベントは見つかりません。削除されたか、URL の番号が違います。",
+  "events.pageForbidden": "この家族のイベントを見る立場にないか、その子のポイントがありません。家族の一覧から選び直してください。",
+  "events.pageFailed": "イベントを読み込めませんでした。通信をお確かめのうえ、もう一度開いてください。",
+  "events.urlTitle": "このページの URL",
+  "events.urlHint": "ブックマークや NFC タグに書き込むと、このイベントのページを直接開けます。",
+  "events.urlCopy": "URL をコピー",
+  "events.urlCopied": "URL をコピーしました。",
+  "events.urlCopyFailed": "コピーできませんでした。URL の欄を長押しして選び、手でコピーしてください。"
 }

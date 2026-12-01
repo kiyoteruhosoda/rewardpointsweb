@@ -654,5 +654,18 @@
   "pet.hatchedTitle": "It hatched!",
   "display.petHatched": "{name}'s pet hatched!",
   "display.petCared": "{name}'s pet got some care ({care})!",
-  "error.pet_not_hatched": "It's still an egg, so it can't be cared for yet. Please reload the screen."
+  "error.pet_not_hatched": "It's still an egg, so it can't be cared for yet. Please reload the screen.",
+  "events.listHint": "Pick an event to open its own page. Stickers are added there.",
+  "events.toFamilies": "Go to families",
+  "events.backToList": "All events",
+  "events.pageTitle": "{name}'s event",
+  "events.pageUnavailableTitle": "This event can't be opened",
+  "events.pageMissing": "This event was not found. It may have been deleted, or the number in the URL is wrong.",
+  "events.pageForbidden": "You can't view this family's events, or the child's points don't exist. Pick again from your families.",
+  "events.pageFailed": "Could not load the event. Check the connection and open it again.",
+  "events.urlTitle": "Link to this page",
+  "events.urlHint": "Save it as a bookmark or write it to an NFC tag to open this event directly.",
+  "events.urlCopy": "Copy link",
+  "events.urlCopied": "Link copied.",
+  "events.urlCopyFailed": "Could not copy. Press and hold the link field to select it and copy it by hand."
 }

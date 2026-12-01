@@ -1,46 +1,36 @@
 /**
- * Shows one child's events (effort cards) on a single screen (ADR-0042).
+ * One child's events as a list to pick from (ADR-0042, task #1144).
  *
- * Cards sit in a grid, in-progress first and completed ones after. Tapping the next empty cell
- * puts a sticker on the spot (shown without waiting for the reply), then replaced by the
- * server's version once the reply arrives. On failure, reload and remove the sticker shown.
+ * Each event has its own page (`…/events/:eventId`, RewardEventPage) where stickers are stuck.
+ * This screen only lists them: goal, progress, reward and deadline, each row linking to that page.
+ * In-progress first (nearest deadline first), then expired (ADR-0043), then completed.
  *
- * The last sticker puts points into the ledger, so after completion also reload the family
- * (the source of balances in the navigation and dashboard; ADR-0021).
- *
- * Cards with a deadline (ADR-0043) come first, nearest deadline first; expired ones go on a shelf
- * between in-progress and completed (extending the deadline returns them to in-progress).
+ * Creating an event stays here, and a newly created event opens on its own page.
  */
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 
-import { RewardEventCard, type RewardEventAction } from '../components/RewardEventCard'
+import { DeadlineBadge } from '../components/EventDeadline'
 import { RewardEventForm } from '../components/RewardEventForm'
 import { useToast } from '../components/ToastNotification'
-import { usePendingRows } from '../hooks/usePendingRows'
 import { useRefreshOnReturn } from '../hooks/useRefreshOnReturn'
 import { useI18n } from '../i18n'
 import { errorMessageKey } from '../services/api'
 import { localDate } from '../services/eventDeadline'
+import { parseUtc } from '../services/families'
 import {
+  eventPagePath,
   rewardEvents,
   type NewRewardEvent,
   type RewardEvent,
   type RewardEventBoard,
 } from '../services/rewardEvents'
-import { useFamily } from '../store/FamilyContext'
-
-/** The sticker just placed. Only that one gets the "stick" animation. */
-interface FreshSticker {
-  eventId: number
-  number: number
-}
 
 function byCompletion(a: RewardEvent, b: RewardEvent): number {
   return (b.completed_at ?? '').localeCompare(a.completed_at ?? '')
 }
 
-/** Nearest deadline first. Cards without a deadline go last, in creation order. */
+/** Nearest deadline first. Events without a deadline go last, in creation order. */
 function byDeadline(a: RewardEvent, b: RewardEvent): number {
   if (a.deadline !== b.deadline) {
     if (a.deadline === null) return 1
@@ -50,18 +40,72 @@ function byDeadline(a: RewardEvent, b: RewardEvent): number {
   return a.id - b.id
 }
 
+interface RowProps {
+  event: RewardEvent
+  to: string
+  today: string
+}
+
+/** One row of the list: a link to the event's own page. */
+function EventRow({ event, to, today }: RowProps) {
+  const { t, locale } = useI18n()
+  const count = event.stickers.length
+  const completed = event.completed_at !== null
+  const filled = { '--filled': `${(100 * count) / event.goal_count}%` } as CSSProperties
+  const className = completed
+    ? 'event-row event-row-completed'
+    : event.is_expired
+      ? 'event-row event-row-expired'
+      : 'event-row'
+
+  return (
+    <li>
+      <Link className={className} to={to}>
+        <span className="event-row-main">
+          <span className="event-row-title">{event.title}</span>
+          <span className="event-row-tags">
+            <span className="event-card-reward">
+              {t('events.reward', { points: event.reward_points })}
+            </span>
+            {completed && event.completed_at !== null ? (
+              <span className="event-row-done">
+                {t('events.completedOn', {
+                  date: parseUtc(event.completed_at).toLocaleDateString(locale),
+                })}
+              </span>
+            ) : (
+              <DeadlineBadge event={event} today={today} />
+            )}
+          </span>
+        </span>
+        <span className="event-row-progress">
+          <span className="event-row-count">
+            {t('events.progress', { count, goal: event.goal_count })}
+          </span>
+          <span
+            className="event-row-meter"
+            style={filled}
+            role="img"
+            aria-label={t('events.progressLabel', { count, goal: event.goal_count })}
+          />
+        </span>
+        <span className="event-row-chevron" aria-hidden="true">
+          ›
+        </span>
+      </Link>
+    </li>
+  )
+}
+
 export function RewardEventsPage() {
   const { familyId, ledgerId } = useParams<{ familyId: string; ledgerId: string }>()
   const { t } = useI18n()
   const { notify } = useToast()
-  const { reload: reloadFamily } = useFamily()
+  const navigate = useNavigate()
   const [board, setBoard] = useState<RewardEventBoard | null>(null)
   const [failed, setFailed] = useState(false)
   // "Today" for counting remaining days: the device calendar when loaded, advanced on each reload
   const [today, setToday] = useState('')
-  const [fresh, setFresh] = useState<FreshSticker | null>(null)
-  const [justCompleted, setJustCompleted] = useState<ReadonlySet<number>>(new Set())
-  const { pendingActionOf, runForRow } = usePendingRows<RewardEventAction>()
 
   const family = Number(familyId)
   const ledger = Number(ledgerId)
@@ -90,98 +134,25 @@ export function RewardEventsPage() {
   // Stickers placed on another device do not reach this screen
   useRefreshOnReturn(reload)
 
-  const replace = (updated: RewardEvent) => {
-    setBoard((current) =>
-      current === null
-        ? current
-        : {
-            ...current,
-            events: current.events.map((event) => (event.id === updated.id ? updated : event)),
-          },
-    )
-  }
-
-  /** Report the failure and reload (removing the sticker that was shown as stuck). */
-  const recover = async (error: unknown) => {
-    notify('error', t(errorMessageKey(error)))
-    await reload()
-  }
-
-  const stick = (event: RewardEvent) => {
-    const number = event.stickers.length + 1
-    void runForRow(event.id, 'stick', async () => {
-      // Show the sticker without waiting for the reply. If the tap feels slow, it gets tapped twice.
-      // Shown inside runForRow (a second tap on the same card does not reach here)
-      replace({
-        ...event,
-        stickers: [...event.stickers, { number, stuck_at: new Date().toISOString() }],
-      })
-      setFresh({ eventId: event.id, number })
-      try {
-        const updated = await rewardEvents.stick(family, ledger, event.id, number)
-        replace(updated)
-        if (updated.completed_at !== null && event.completed_at === null) {
-          setJustCompleted((done) => new Set(done).add(updated.id))
-          notify('success', t('events.completed', { points: updated.reward_points }))
-          await reloadFamily()
-        }
-      } catch (error) {
-        await recover(error)
-      }
-    })
-  }
-
-  const peel = (event: RewardEvent) => {
-    const number = event.stickers.length
-    if (!window.confirm(t('events.confirmPeel', { number }))) return
-    void runForRow(event.id, 'peel', async () => {
-      try {
-        replace(await rewardEvents.peel(family, ledger, event.id, number))
-      } catch (error) {
-        await recover(error)
-      }
-    })
-  }
-
-  /** Change the deadline. Rethrow on failure (keeps the input open). */
-  const changeDeadline = (event: RewardEvent, deadline: string | null) =>
-    runForRow(event.id, 'deadline', async () => {
-      try {
-        replace(await rewardEvents.changeDeadline(family, ledger, event.id, deadline))
-      } catch (error) {
-        await recover(error)
-        throw error
-      }
-    })
-
-  const remove = (event: RewardEvent) => {
-    if (!window.confirm(t('events.confirmRemove', { title: event.title }))) return
-    void runForRow(event.id, 'remove', async () => {
-      try {
-        await rewardEvents.remove(family, ledger, event.id)
-        notify('success', t('events.removed'))
-        await reload()
-      } catch (error) {
-        await recover(error)
-      }
-    })
-  }
-
-  /** Rethrow when creation fails (the input keeps its content). */
+  /** Rethrow when creation fails (the input keeps its content). Opens the new event's page. */
   const create = async (event: NewRewardEvent) => {
+    let created: RewardEvent
     try {
-      await rewardEvents.create(family, ledger, event)
+      created = await rewardEvents.create(family, ledger, event)
     } catch (error) {
       notify('error', t(errorMessageKey(error)))
       throw error
     }
     notify('success', t('events.created'))
-    await reload()
+    void navigate(eventPagePath(family, ledger, created.id))
   }
 
   if (board === null) {
     return failed ? (
-      <p className="error">{t('events.unavailable')}</p>
+      <div className="page">
+        <p className="error">{t('events.unavailable')}</p>
+        <Link to="/families">{t('events.toFamilies')}</Link>
+      </div>
     ) : (
       <p className="loading">{t('common.loading')}</p>
     )
@@ -192,30 +163,21 @@ export function RewardEventsPage() {
   const expired = open.filter((event) => event.is_expired).sort(byDeadline)
   const completed = board.events.filter((event) => event.completed_at !== null).sort(byCompletion)
 
-  const card = (event: RewardEvent) => (
-    <RewardEventCard
-      key={event.id}
-      event={event}
-      canModify={board.can_modify}
-      pending={pendingActionOf(event.id)}
-      freshNumber={fresh?.eventId === event.id ? fresh.number : null}
-      freshlyCompleted={justCompleted.has(event.id)}
-      today={today}
-      onStick={() => {
-        stick(event)
-      }}
-      onChangeDeadline={(deadline) => changeDeadline(event, deadline)}
-      onPeel={() => {
-        peel(event)
-      }}
-      onRemove={() => {
-        remove(event)
-      }}
-    />
+  const rows = (events: RewardEvent[]) => (
+    <ul className="event-list">
+      {events.map((event) => (
+        <EventRow
+          key={event.id}
+          event={event}
+          to={eventPagePath(family, ledger, event.id)}
+          today={today}
+        />
+      ))}
+    </ul>
   )
 
   return (
-    <div className="page page-wide">
+    <div className="page">
       <div className="page-heading page-heading-row">
         <h1>{t('events.title', { name: board.display_name })}</h1>
         <Link className="page-heading-link" to={`/families/${family}/ledgers/${ledger}`}>
@@ -238,22 +200,23 @@ export function RewardEventsPage() {
         </p>
       ) : (
         <>
-          {!board.can_modify && <p className="event-note">{t('events.readOnly')}</p>}
+          <p className="event-note">{t('events.listHint')}</p>
           {inProgress.length > 0 && (
-            <section aria-label={t('events.inProgressSection')} className="event-board">
-              {inProgress.map(card)}
+            <section className="event-section">
+              <h2 className="event-section-title">{t('events.inProgressSection')}</h2>
+              {rows(inProgress)}
             </section>
           )}
           {expired.length > 0 && (
             <section className="event-section">
               <h2 className="event-section-title">{t('events.expiredSection')}</h2>
-              <div className="event-board">{expired.map(card)}</div>
+              {rows(expired)}
             </section>
           )}
           {completed.length > 0 && (
             <section className="event-section">
               <h2 className="event-section-title">{t('events.completedSection')}</h2>
-              <div className="event-board">{completed.map(card)}</div>
+              {rows(completed)}
             </section>
           )}
         </>

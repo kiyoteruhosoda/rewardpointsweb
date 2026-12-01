@@ -1202,7 +1202,7 @@ tr.reversed {
   outline-offset: 2px;
 }
 
-/* The event list should be viewable on one screen, so it is wider than other pages. */
+/* Wide screens (gacha) show more side by side, so they are wider than other pages. */
 .page-wide {
   max-width: 90rem;
 }
@@ -1245,14 +1245,6 @@ tr.reversed {
   margin: 0.4rem 0 0.8rem;
   font-size: 1rem;
   color: var(--text-muted);
-}
-
-/* Cards fill the screen width while staying large enough to press with one finger. */
-.event-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 1rem;
-  align-items: start;
 }
 
 .event-card {
@@ -1558,6 +1550,195 @@ tr.reversed {
   background: none;
   border-color: transparent;
   color: var(--text-muted);
+}
+
+/* --- Event list and one event per page (task #1144) ------------------------- */
+
+.event-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 10rem) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-card);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.event-row:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.event-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.event-row-main {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.event-row-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.event-row-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.event-row-done {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.event-row-progress {
+  display: grid;
+  gap: 0.3rem;
+  justify-items: end;
+}
+
+.event-row-count {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.event-row-meter {
+  width: 100%;
+  height: 0.45rem;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--accent), var(--accent)) no-repeat left / var(--filled) 100%,
+    var(--surface-inset);
+}
+
+.event-row-completed .event-row-meter {
+  background: linear-gradient(var(--success), var(--success)) no-repeat left / 100% 100%;
+}
+
+.event-row-expired {
+  opacity: 0.75;
+}
+
+.event-row-chevron {
+  color: var(--text-muted);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+/* One event per page: the card is the page, so let its squares grow for an easy tap. */
+.event-page {
+  max-width: 44rem;
+}
+
+.event-page .event-card {
+  padding: 1.2rem 1.3rem 1.3rem;
+}
+
+.event-page .event-card-title {
+  font-size: 1.6rem;
+}
+
+.event-page .sticker-sheet {
+  grid-template-columns: repeat(var(--sheet-columns), minmax(0, 4.6rem));
+  gap: 0.6rem;
+}
+
+.event-address {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.event-address-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.event-address-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.event-address-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.event-address-field {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.event-address-field input {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.event-address .event-address-copy {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.event-address .event-address-copy:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.event-unavailable {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.event-unavailable-title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.event-unavailable p {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .event-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .event-row-progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-items: stretch;
+  }
+
+  .event-row-chevron {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 
 .event-card button:focus-visible {

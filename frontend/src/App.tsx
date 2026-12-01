@@ -22,6 +22,7 @@ import { PermissionsPage } from './pages/PermissionsPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { RedeemInvitationPage } from './pages/RedeemInvitationPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
+import { RewardEventPage } from './pages/RewardEventPage'
 import { RewardEventsPage } from './pages/RewardEventsPage'
 import { GachaPage } from './pages/GachaPage'
 import { RolesPage } from './pages/RolesPage'
@@ -117,6 +118,11 @@ export default function App() {
         <Route path="/families/:familyId" element={<FamilyPage />} />
         <Route path="/families/:familyId/ledgers/:ledgerId" element={<LedgerPage />} />
         <Route path="/families/:familyId/ledgers/:ledgerId/events" element={<RewardEventsPage />} />
+        {/* One event per page, opened directly from bookmarks and NFC tags (task #1144) */}
+        <Route
+          path="/families/:familyId/ledgers/:ledgerId/events/:eventId"
+          element={<RewardEventPage />}
+        />
         <Route path="/families/:familyId/ledgers/:ledgerId/gacha" element={<GachaPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/change-password" element={<ChangePasswordPage />} />

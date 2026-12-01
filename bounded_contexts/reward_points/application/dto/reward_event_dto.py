@@ -42,6 +42,16 @@ class RewardEventBoardDTO:
     events: tuple[RewardEventDTO, ...]
 
 
+@dataclass(frozen=True, kw_only=True)
+class RewardEventPageDTO:
+    """One event, with what its own page needs to decide what to show (task #1144)."""
+
+    ledger_id: int
+    display_name: str
+    can_modify: bool
+    event: RewardEventDTO
+
+
 def to_dto(event: RewardEvent, *, today: date) -> RewardEventDTO:
     """*today* is today by the family's day boundary; used to judge expiry."""
     return RewardEventDTO(
@@ -58,4 +68,4 @@ def to_dto(event: RewardEvent, *, today: date) -> RewardEventDTO:
     )
 
 
-__all__ = ["RewardEventBoardDTO", "RewardEventDTO", "StickerDTO", "to_dto"]
+__all__ = ["RewardEventBoardDTO", "RewardEventDTO", "RewardEventPageDTO", "StickerDTO", "to_dto"]
