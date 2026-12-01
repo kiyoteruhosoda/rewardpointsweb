@@ -52,6 +52,7 @@ from bounded_contexts.reward_points.application.use_cases.manage_reward_events i
     DeleteRewardEventUseCase,
     PeelRewardEventStickerUseCase,
     StickRewardEventStickerUseCase,
+    ViewRewardEventUseCase,
     ViewRewardEventsUseCase,
 )
 from bounded_contexts.reward_points.application.use_cases.propose_independence import (
@@ -459,6 +460,14 @@ def get_view_reward_events_use_case(
     )
 
 
+def get_view_reward_event_use_case(
+    access: AccessDep, events: RewardEventRepoDep, memberships: MembershipRepoDep
+) -> ViewRewardEventUseCase:
+    return ViewRewardEventUseCase(
+        access=access, events=events, memberships=memberships, boundary=resolve_day_boundary()
+    )
+
+
 def get_create_reward_event_use_case(access: AccessDep, events: RewardEventRepoDep) -> CreateRewardEventUseCase:
     return CreateRewardEventUseCase(access, events, resolve_day_boundary())
 
@@ -549,6 +558,7 @@ CorrectTransactionDep = Annotated[CorrectPointTransactionUseCase, Depends(get_co
 SuggestReasonsDep = Annotated[SuggestTransactionReasonsUseCase, Depends(get_suggest_reasons_use_case)]
 ConfigureDailyBonusDep = Annotated[ConfigureDailyBonusUseCase, Depends(get_configure_daily_bonus_use_case)]
 StopDailyBonusDep = Annotated[StopDailyBonusUseCase, Depends(get_stop_daily_bonus_use_case)]
+ViewRewardEventDep = Annotated[ViewRewardEventUseCase, Depends(get_view_reward_event_use_case)]
 ViewRewardEventsDep = Annotated[ViewRewardEventsUseCase, Depends(get_view_reward_events_use_case)]
 ChangeRewardEventDeadlineDep = Annotated[
     ChangeRewardEventDeadlineUseCase, Depends(get_change_reward_event_deadline_use_case)
@@ -603,6 +613,7 @@ __all__ = [
     "TransactionRepoDep",
     "ViewFamilyDep",
     "ViewLedgerDep",
+    "ViewRewardEventDep",
     "ViewRewardEventsDep",
     "get_display_roster",
     "get_ensure_user_can_be_deleted_use_case",

@@ -163,6 +163,15 @@ class RewardEventBoardResponse(BaseModel):
     events: list[RewardEventResponse]
 
 
+class RewardEventPageResponse(BaseModel):
+    """One event for its own page (task #1144)."""
+
+    ledger_id: int
+    display_name: str
+    can_modify: bool
+    event: RewardEventResponse
+
+
 # --- Family ------------------------------------------------------------------
 
 
@@ -504,6 +513,7 @@ __all__ = [
     "RedeemedInvitationResponse",
     "ReversalCreateRequest",
     "RewardEventBoardResponse",
+    "RewardEventPageResponse",
     "RewardEventCreateRequest",
     "RewardEventDeadlineRequest",
     "RewardEventResponse",

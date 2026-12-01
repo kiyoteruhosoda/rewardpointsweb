@@ -326,6 +326,67 @@ def test_another_familys_cards_are_out_of_reach(client: TestClient, home: Home, 
     assert response.status_code == 403
 
 
+# --- One event on its own page (task #1144) ----------------------------------------
+
+
+def test_one_card_can_be_opened_on_its_own(client: TestClient, home: Home) -> None:
+    _create(client, home, title="ほかの")
+    event = _create(client, home, goal_count=2)
+    _stick(client, home, event, number=1)
+
+    response = client.get(f"{_events_path(home.ledger)}/{event['id']}", headers=home.headers)
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["display_name"] == "たろう"
+    assert body["can_modify"] is True
+    assert body["event"]["id"] == event["id"]
+    assert [sticker["number"] for sticker in body["event"]["stickers"]] == [1]
+
+
+def test_a_child_can_open_their_own_card_but_not_modify_it(client: TestClient, home: Home) -> None:
+    event = _create(client, home)
+
+    response = client.get(f"{_events_path(home.ledger)}/{event['id']}", headers=_child_headers(client, home))
+
+    assert response.status_code == 200, response.text
+    assert response.json()["can_modify"] is False
+
+
+def test_a_deleted_card_is_not_found_on_its_own_page(client: TestClient, home: Home) -> None:
+    event = _create(client, home)
+    assert client.delete(f"{_events_path(home.ledger)}/{event['id']}", headers=home.headers).status_code == 204
+
+    response = client.get(f"{_events_path(home.ledger)}/{event['id']}", headers=home.headers)
+
+    assert response.status_code == 404
+    assert response.json()["detail"]["error"] == "reward_event_not_found"
+
+
+def test_a_card_opened_under_another_ledger_is_not_found(client: TestClient, home: Home) -> None:
+    event = _create(client, home)
+    sibling = add_child(client, home.headers, home.ledger.family_id, display_name="はなこ")
+    theirs = Ledger(family_id=home.ledger.family_id, ledger_id=int(str(sibling["ledger_id"])))
+
+    response = client.get(f"{_events_path(theirs)}/{event['id']}", headers=home.headers)
+
+    assert response.status_code == 404
+    assert response.json()["detail"]["error"] == "reward_event_not_found"
+
+
+def test_another_familys_card_page_is_out_of_reach(
+    client: TestClient, home: Home, admin_headers: dict[str, str]
+) -> None:
+    event = _create(client, home)
+    outsider = create_account(client, admin_headers, username="mom", role="member")
+    create_family(client, outsider.headers, name="よその家")
+
+    response = client.get(f"{_events_path(home.ledger)}/{event['id']}", headers=outsider.headers)
+
+    assert response.status_code == 403
+    assert response.json()["detail"]["error"] == "family_access_denied"
+
+
 def test_removing_the_child_takes_the_cards_with_them(client: TestClient, home: Home) -> None:
     """A child with no records can be deleted. Cards and stickers go away together with the ledger."""
     event = _create(client, home, goal_count=3)

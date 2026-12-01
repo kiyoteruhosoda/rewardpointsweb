@@ -33,8 +33,34 @@ function formatDay(value: string, locale: string): string {
   })
 }
 
-export function EventDeadline({ event, today, canModify, pending, disabled, onChange }: Props) {
+/** The deadline badge alone (nothing when there is no deadline). Also used by the event list rows. */
+export function DeadlineBadge({ event, today }: { event: RewardEvent; today: string }) {
   const { t, locale } = useI18n()
+  const left = event.deadline === null ? null : daysUntil(event.deadline, today)
+  let label: string | null = null
+  let tone = 'event-deadline'
+  if (event.deadline !== null && left !== null) {
+    const date = formatDay(event.deadline, locale)
+    if (event.is_expired) {
+      label = t('events.deadlineExpired', { date })
+      tone = 'event-deadline event-deadline-expired'
+    } else if (left <= 0) {
+      label = t('events.deadlineToday')
+      tone = 'event-deadline event-deadline-soon'
+    } else if (left === 1) {
+      label = t('events.deadlineTomorrow')
+      tone = 'event-deadline event-deadline-soon'
+    } else {
+      label = t('events.deadlineDaysLeft', { days: left, date })
+      if (left <= DEADLINE_SOON_DAYS) tone = 'event-deadline event-deadline-soon'
+    }
+  }
+
+  return label === null ? null : <span className={tone}>{label}</span>
+}
+
+export function EventDeadline({ event, today, canModify, pending, disabled, onChange }: Props) {
+  const { t } = useI18n()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(event.deadline ?? '')
 
@@ -95,29 +121,9 @@ export function EventDeadline({ event, today, canModify, pending, disabled, onCh
     )
   }
 
-  const left = event.deadline === null ? null : daysUntil(event.deadline, today)
-  let label: string | null = null
-  let tone = 'event-deadline'
-  if (event.deadline !== null && left !== null) {
-    const date = formatDay(event.deadline, locale)
-    if (event.is_expired) {
-      label = t('events.deadlineExpired', { date })
-      tone = 'event-deadline event-deadline-expired'
-    } else if (left <= 0) {
-      label = t('events.deadlineToday')
-      tone = 'event-deadline event-deadline-soon'
-    } else if (left === 1) {
-      label = t('events.deadlineTomorrow')
-      tone = 'event-deadline event-deadline-soon'
-    } else {
-      label = t('events.deadlineDaysLeft', { days: left, date })
-      if (left <= DEADLINE_SOON_DAYS) tone = 'event-deadline event-deadline-soon'
-    }
-  }
-
   return (
     <>
-      {label !== null && <span className={tone}>{label}</span>}
+      <DeadlineBadge event={event} today={today} />
       {canModify && (
         <button
           type="button"

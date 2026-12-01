@@ -22,6 +22,7 @@ from datetime import date
 from bounded_contexts.reward_points.application.dto.reward_event_dto import (
     RewardEventBoardDTO,
     RewardEventDTO,
+    RewardEventPageDTO,
     to_dto,
 )
 from bounded_contexts.reward_points.application.family_access_resolver import FamilyAccessResolver
@@ -73,6 +74,40 @@ class ViewRewardEventsUseCase:
             display_name=owner.display_name_value,
             can_modify=family_access_policy.can_modify_ledger(found.membership, found.ledger),
             events=tuple(to_dto(event, today=today) for event in self._events.list_by_ledger(found.ledger.id)),
+        )
+
+
+class ViewRewardEventUseCase:
+    """Return one event for its own page (task #1144).
+
+    Same reach as the board: anyone who can view the ledger. An event on another ledger, or one
+    already deleted, is :class:`RewardEventNotFoundError`.
+    """
+
+    def __init__(
+        self,
+        *,
+        access: FamilyAccessResolver,
+        events: IRewardEventRepository,
+        memberships: IFamilyMembershipRepository,
+        boundary: DayBoundary,
+    ) -> None:
+        self._access = access
+        self._events = events
+        self._memberships = memberships
+        self._boundary = boundary
+
+    def execute(self, *, ledger_id: int, event_id: int, account_id: int) -> RewardEventPageDTO:
+        found = self._access.viewable_ledger(ledger_id=ledger_id, account_id=account_id)
+        event = _find(self._events, ledger_id=found.ledger.id, event_id=event_id)
+        owner = self._memberships.find_by_id(found.ledger.membership_id)
+        if owner is None:
+            raise MembershipNotFoundError
+        return RewardEventPageDTO(
+            ledger_id=found.ledger.id,
+            display_name=owner.display_name_value,
+            can_modify=family_access_policy.can_modify_ledger(found.membership, found.ledger),
+            event=to_dto(event, today=_today(self._boundary)),
         )
 
 
@@ -255,5 +290,6 @@ __all__ = [
     "PeelRewardEventStickerUseCase",
     "StickRewardEventStickerUseCase",
     "StickerCommand",
+    "ViewRewardEventUseCase",
     "ViewRewardEventsUseCase",
 ]

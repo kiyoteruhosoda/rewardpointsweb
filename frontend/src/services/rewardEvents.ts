@@ -43,6 +43,15 @@ export interface RewardEventBoard {
   events: RewardEvent[]
 }
 
+/** One event for its own page (task #1144). */
+export interface RewardEventPage {
+  ledger_id: number
+  display_name: string
+  /** Whether to show the add, remove, deadline and delete entry points. */
+  can_modify: boolean
+  event: RewardEvent
+}
+
 export interface NewRewardEvent {
   title: string
   reward_points: number
@@ -63,9 +72,21 @@ const eventsPath = (familyId: number, ledgerId: number) =>
 const stickerPath = (familyId: number, ledgerId: number, eventId: number, number: number) =>
   `${eventsPath(familyId, ledgerId)}/${eventId}/stickers/${number}`
 
+/** Screen path of a child's event list. */
+export const eventListPath = (familyId: number, ledgerId: number) =>
+  `/families/${familyId}/ledgers/${ledgerId}/events`
+
+/** Screen path of one event's own page (bookmarks, NFC tags; task #1144). */
+export const eventPagePath = (familyId: number, ledgerId: number, eventId: number) =>
+  `${eventListPath(familyId, ledgerId)}/${eventId}`
+
 export const rewardEvents = {
   board: (familyId: number, ledgerId: number) =>
     api.get<RewardEventBoard>(eventsPath(familyId, ledgerId)),
+
+  /** One event, for its own page. A deleted one is 404 `reward_event_not_found`. */
+  one: (familyId: number, ledgerId: number, eventId: number) =>
+    api.get<RewardEventPage>(`${eventsPath(familyId, ledgerId)}/${eventId}`),
 
   create: (familyId: number, ledgerId: number, event: NewRewardEvent) =>
     api.post<RewardEvent>(eventsPath(familyId, ledgerId), event),
