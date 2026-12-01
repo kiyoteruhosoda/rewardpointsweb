@@ -52,8 +52,8 @@ from bounded_contexts.reward_points.application.use_cases.manage_reward_events i
     DeleteRewardEventUseCase,
     PeelRewardEventStickerUseCase,
     StickRewardEventStickerUseCase,
-    ViewRewardEventUseCase,
     ViewRewardEventsUseCase,
+    ViewRewardEventUseCase,
 )
 from bounded_contexts.reward_points.application.use_cases.propose_independence import (
     ProposeIndependenceUseCase,
