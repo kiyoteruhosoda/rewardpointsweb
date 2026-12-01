@@ -896,7 +896,7 @@ def view_reward_events(
 
 @router.get(_event_path("/{event_id}"), response_model=RewardEventPageResponse)
 def view_reward_event(
-    ledger_id: int, event_id: int, use_case: ViewRewardEventDep, principal: PointViewer
+    *, ledger_id: int, event_id: int, use_case: ViewRewardEventDep, principal: PointViewer
 ) -> RewardEventPageResponse:
     """Return one event for its own page (bookmarks, NFC tags; task #1144).
 
