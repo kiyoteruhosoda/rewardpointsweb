@@ -172,6 +172,8 @@ class RewardEventModel(Base):
     goal_count: Mapped[int] = mapped_column(sa.Integer(), nullable=False)
     # Completed if filled by the end of this day (counted by the family's day boundary). NULL if none
     deadline: Mapped[date | None] = mapped_column(sa.Date(), nullable=True)
+    # How the card is drawn (EventLook value, task #1153). Does not affect sticking
+    look: Mapped[str] = mapped_column(sa.String(16), nullable=False, default="stickers", server_default="stickers")
     completed_at = mapped_column(sa.DateTime(), nullable=True)
     # Ledger row added on completion. SET NULL because independence deletes ledger rows first
     awarded_transaction_id: Mapped[int | None] = mapped_column(

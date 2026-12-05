@@ -16,7 +16,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from bounded_contexts.reward_points.domain.entities.reward_event import EventSticker, RewardEvent
+from bounded_contexts.reward_points.domain.entities.reward_event import EventLook, EventSticker, RewardEvent
 from bounded_contexts.reward_points.domain.repositories.reward_event_repository import (
     IRewardEventRepository,
     NewRewardEvent,
@@ -52,6 +52,7 @@ class SqlRewardEventRepository(IRewardEventRepository):
             reward_points=new_event.reward,
             goal_count=new_event.goal_count,
             deadline=new_event.deadline,
+            look=new_event.look.value,
         )
         self._session.add(row)
         self._session.flush()
@@ -120,6 +121,7 @@ class SqlRewardEventRepository(IRewardEventRepository):
                 completed_at=row.completed_at,
                 created_at=row.created_at,
                 deadline=row.deadline,
+                look=EventLook(row.look),
             )
             for row in rows
         ]

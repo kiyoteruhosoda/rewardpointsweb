@@ -56,6 +56,7 @@ from bounded_contexts.reward_points.application.use_cases.redeem_invitation impo
 from bounded_contexts.reward_points.application.use_cases.reverse_point_transaction import (
     ReverseTransactionCommand,
 )
+from bounded_contexts.reward_points.domain.entities.reward_event import EventLook
 from bounded_contexts.reward_points.presentation import family_archive_documents
 from bounded_contexts.reward_points.presentation.dependencies import (
     AcceptInvitationDep,
@@ -262,6 +263,7 @@ def _to_reward_event(dto: RewardEventDTO) -> RewardEventResponse:
         created_at=dto.created_at,
         deadline=dto.deadline,
         is_expired=dto.is_expired,
+        look=EventLook(dto.look),
     )
 
 
@@ -932,6 +934,7 @@ def create_reward_event(
             reward_points=body.reward_points,
             goal_count=body.goal_count,
             deadline=body.deadline,
+            look=body.look,
         )
     )
     logger.info("reward_event_created", extra={"ledger_id": ledger_id, "event_id": dto.id})

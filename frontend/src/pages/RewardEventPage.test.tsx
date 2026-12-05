@@ -38,6 +38,7 @@ function event(overrides: Partial<RewardEvent> = {}): RewardEvent {
     created_at: '2026-11-30T00:00:00Z',
     deadline: null,
     is_expired: false,
+    look: 'stickers',
     ...overrides,
   }
 }
