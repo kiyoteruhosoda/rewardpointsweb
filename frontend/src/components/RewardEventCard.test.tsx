@@ -161,9 +161,9 @@ describe('RewardEventCard', () => {
     expect(screen.getByText('Santa delivered the present!')).toBeInTheDocument()
   })
 
-  it('says Santa has stopped on an expired Santa card', () => {
+  it('says Santa flew home on an expired Santa card', () => {
     renderCard(card({ look: 'santa', deadline: '2026-11-15', is_expired: true }))
 
-    expect(screen.getByText('The deadline has passed, so Santa has stopped')).toBeInTheDocument()
+    expect(screen.getByText('The deadline passed, so Santa flew back home')).toBeInTheDocument()
   })
 })

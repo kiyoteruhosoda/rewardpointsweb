@@ -4,6 +4,8 @@
  * Santa starts far away in the sky at the top left, small, and flies one step closer along a curve
  * every time a sticker is stuck. The steps are marked by little stars along the way (lit once
  * passed). When the last sticker is stuck Santa lands by the house and a present drops at the door.
+ * Past the deadline Santa turns round and flies back home out of the picture; if a parent extends
+ * the deadline he is simply back where he was.
  *
  * The movement is a CSS transition on the rider's `transform`, so it only animates when the count
  * changes on this screen; opening the page puts Santa straight where he belongs. The rider's
@@ -182,7 +184,7 @@ export function SantaScene({ count, goal, completed, expired, freshlyCompleted }
   const message = completed
     ? t('events.santaArrived')
     : expired
-      ? t('events.santaStopped')
+      ? t('events.santaWentHome')
       : count === 0
         ? t('events.santaFarAway', { left })
         : t('events.santaComing', { left })
@@ -190,7 +192,7 @@ export function SantaScene({ count, goal, completed, expired, freshlyCompleted }
   const className = [
     'santa-scene',
     completed ? 'santa-scene-arrived' : '',
-    expired && !completed ? 'santa-scene-stopped' : '',
+    expired && !completed ? 'santa-scene-gone' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -225,7 +227,10 @@ export function SantaScene({ count, goal, completed, expired, freshlyCompleted }
         </g>
         {completed && <Present fresh={freshlyCompleted} />}
         <g className="santa-rider" style={riderStyle}>
-          <SantaRider arrived={completed} />
+          {/* Turning round and flying home happens here, on top of the place on the path */}
+          <g className="santa-journey">
+            <SantaRider arrived={completed} />
+          </g>
         </g>
         <g className="santa-snowfall">
           {SNOWFLAKES.map((flake) => (

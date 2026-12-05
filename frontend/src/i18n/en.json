@@ -674,5 +674,5 @@
   "events.santaFarAway": "Santa is still far away. {left} more to bring him here!",
   "events.santaComing": "Santa is getting closer! {left} more to go",
   "events.santaArrived": "Santa delivered the present!",
-  "events.santaStopped": "The deadline has passed, so Santa has stopped"
+  "events.santaWentHome": "The deadline passed, so Santa flew back home"
 }

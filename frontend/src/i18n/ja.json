@@ -674,5 +674,5 @@
   "events.santaFarAway": "サンタさんは まだ とおくに いるよ。あと {left} かいで とどくよ",
   "events.santaComing": "サンタさんが ちかづいてきた！ あと {left} かい",
   "events.santaArrived": "サンタさんが プレゼントを とどけてくれたよ！",
-  "events.santaStopped": "きげんが すぎたので、サンタさんは とまっています"
+  "events.santaWentHome": "きげんが すぎたので、サンタさんは かえってしまったよ"
 }

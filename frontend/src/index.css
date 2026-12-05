@@ -3896,18 +3896,37 @@ tr.reversed {
   animation: santa-snow linear infinite;
 }
 
-/* Past the deadline: everything holds still and fades */
-.santa-scene-stopped svg {
-  filter: saturate(0.35);
-  opacity: 0.7;
+/* Past the deadline: Santa turns round and flies home, the lit steps go out, and only the snow is left */
+.santa-scene-gone svg {
+  filter: saturate(0.6);
 }
 
-.santa-scene-stopped .santa-bob {
-  animation: none;
+.santa-scene-gone .santa-journey {
+  animation: santa-fly-home 2.8s ease-in 0.8s both;
 }
 
-.santa-scene-stopped .santa-snowfall {
-  display: none;
+.santa-scene-gone .santa-step-lit {
+  fill: var(--santa-step);
+  transition: fill 1s ease 2.4s;
+}
+
+@keyframes santa-fly-home {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+
+  /* Turn round where he is */
+  18% {
+    transform: scale(-1, 1);
+    opacity: 1;
+  }
+
+  /* Then away over the top left, getting smaller */
+  100% {
+    transform: translate(-300px, -170px) scale(-0.4, 0.4);
+    opacity: 0;
+  }
 }
 
 @keyframes santa-bob {
@@ -3976,6 +3995,7 @@ tr.reversed {
 
   .santa-bob,
   .santa-arm-wave,
+  .santa-scene-gone .santa-journey,
   .santa-present-fresh,
   .santa-present-fresh .santa-sparkles polygon {
     animation: none;
@@ -3983,5 +4003,14 @@ tr.reversed {
 
   .santa-snowfall {
     display: none;
+  }
+
+  /* Without the flight Santa is simply not there any more */
+  .santa-scene-gone .santa-journey {
+    opacity: 0;
+  }
+
+  .santa-scene-gone .santa-step-lit {
+    transition: none;
   }
 }
