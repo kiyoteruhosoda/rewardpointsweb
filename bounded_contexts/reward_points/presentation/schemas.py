@@ -20,6 +20,7 @@ from bounded_contexts.reward_points.domain.entities.reward_event import (
 from bounded_contexts.reward_points.domain.entities.reward_event import (
     TITLE_MAX_LENGTH as EVENT_TITLE_MAX_LENGTH,
 )
+from bounded_contexts.reward_points.domain.entities.reward_event import EventLook
 from bounded_contexts.reward_points.domain.value_objects.display_name import (
     MAX_LENGTH as DISPLAY_NAME_MAX_LENGTH,
 )
@@ -126,6 +127,8 @@ class RewardEventCreateRequest(BaseModel):
     goal_count: Annotated[int, Field(ge=1, le=EVENT_GOAL_COUNT_MAX)]
     # Completed if filled by the end of this day (family's day boundary). Omit for no deadline
     deadline: date | None = None
+    # How the card is drawn. Omit for plain stickers (task #1153)
+    look: EventLook = EventLook.STICKERS
 
 
 class RewardEventDeadlineRequest(BaseModel):
@@ -154,6 +157,8 @@ class RewardEventResponse(BaseModel):
     deadline: date | None
     # Past the deadline without being filled (the server judges by the family's day boundary)
     is_expired: bool
+    # How the card is drawn: "stickers" or "santa" (task #1153)
+    look: EventLook
 
 
 class RewardEventBoardResponse(BaseModel):

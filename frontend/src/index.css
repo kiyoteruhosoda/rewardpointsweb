@@ -43,6 +43,17 @@
   --pet-happy-ink: #a3195c;
   --pet-lonely-soft: #dcefff;
   --pet-lonely-ink: #1d5a92;
+  /* Santa look (task #1153): a soft winter evening by day, a deep blue night in dark */
+  --santa-sky-top: #a9c8f5;
+  --santa-sky-bottom: #e6f0ff;
+  --santa-snow: #fff;
+  --santa-snow-edge: #c9d8ee;
+  --santa-star: #fff;
+  --santa-star-opacity: 0.55;
+  --santa-step: #b5c6e0;
+  --santa-step-lit: #e2b203;
+  --santa-tag-soft: #ffe1e6;
+  --santa-tag-ink: #a3193a;
 }
 
 :root[data-theme='dark'] {
@@ -77,6 +88,16 @@
   --pet-happy-ink: #ff9fcd;
   --pet-lonely-soft: #1b2f45;
   --pet-lonely-ink: #9fd2ff;
+  --santa-sky-top: #0e1838;
+  --santa-sky-bottom: #2a3d6e;
+  --santa-snow: #dfe7f5;
+  --santa-snow-edge: #9fb0cc;
+  --santa-star: #fff6c9;
+  --santa-star-opacity: 0.95;
+  --santa-step: #46557a;
+  --santa-step-lit: #ffd84d;
+  --santa-tag-soft: #4a1a28;
+  --santa-tag-ink: #ff9fb5;
 }
 
 :root {
@@ -1611,6 +1632,15 @@ tr.reversed {
 .event-row-done {
   color: var(--text-muted);
   font-size: 0.85rem;
+}
+
+.event-row-look {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--santa-tag-soft);
+  color: var(--santa-tag-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .event-row-progress {
@@ -3637,4 +3667,321 @@ tr.reversed {
 
 .maintenance-until {
   font-weight: 600;
+}
+
+/* --- Santa look of an event card (task #1153) ------------------------------ */
+
+.santa-scene {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.santa-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.8rem;
+  border: 1px solid var(--border);
+  background: linear-gradient(var(--santa-sky-top), var(--santa-sky-bottom));
+}
+
+.santa-sky {
+  fill: transparent;
+}
+
+.santa-moon {
+  fill: #fff3b0;
+  opacity: var(--santa-star-opacity);
+}
+
+.santa-sky-star {
+  fill: var(--santa-star);
+  opacity: var(--santa-star-opacity);
+}
+
+.santa-snow {
+  fill: var(--santa-snow);
+  stroke: var(--santa-snow-edge);
+  stroke-width: 1;
+}
+
+.santa-message {
+  text-align: center;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* House */
+.santa-wall {
+  fill: #f3ead9;
+  stroke: #b9a98c;
+}
+
+.santa-roof {
+  fill: #3d4f99;
+}
+
+.santa-roof-snow {
+  fill: #fff;
+}
+
+.santa-chimney {
+  fill: #9c4a4a;
+}
+
+.santa-window {
+  fill: #ffd75a;
+}
+
+.santa-window-frame {
+  stroke: #b9a98c;
+  stroke-width: 1.5;
+}
+
+.santa-door {
+  fill: #6e56cf;
+}
+
+.santa-door-knob {
+  fill: #e2b203;
+}
+
+.santa-wreath {
+  fill: none;
+  stroke: #2f8f4e;
+  stroke-width: 3;
+}
+
+/* Steps along the way */
+.santa-step {
+  fill: var(--santa-step);
+  transition: fill 0.4s ease;
+}
+
+.santa-step-lit {
+  fill: var(--santa-step-lit);
+}
+
+/* Santa, sleigh and reindeer */
+.santa-rider {
+  transition: transform 1.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.santa-bob {
+  animation: santa-bob 2.4s ease-in-out infinite;
+}
+
+.santa-suit,
+.santa-hat {
+  fill: #d62f3a;
+}
+
+.santa-face {
+  fill: #f6d2b8;
+}
+
+.santa-beard,
+.santa-hat-trim-fill {
+  fill: #fff;
+}
+
+.santa-hat-trim {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.santa-eye {
+  fill: #1b2036;
+}
+
+.santa-arm {
+  fill: none;
+  stroke: #d62f3a;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.santa-arm-wave {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: santa-wave 0.9s ease-in-out infinite alternate;
+}
+
+.santa-sack {
+  fill: #7a5cd6;
+}
+
+.santa-sack-tie {
+  fill: none;
+  stroke: #e2b203;
+  stroke-width: 2;
+}
+
+.santa-sleigh {
+  fill: #c3202e;
+  stroke: #8f1520;
+  stroke-width: 1;
+}
+
+.santa-runner {
+  fill: none;
+  stroke: #e2b203;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.santa-deer {
+  fill: #8a6a52;
+}
+
+.santa-deer-leg,
+.santa-deer-neck {
+  fill: none;
+  stroke: #8a6a52;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.santa-antler {
+  fill: none;
+  stroke: #6b5240;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.santa-nose {
+  fill: #ff3b5c;
+}
+
+.santa-rein {
+  fill: none;
+  stroke: #e2b203;
+  stroke-width: 1.5;
+}
+
+/* Present at the door */
+.santa-present-box {
+  fill: #e5487a;
+}
+
+.santa-present-ribbon,
+.santa-present-bow {
+  fill: none;
+  stroke: #ffd84d;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.santa-sparkles polygon {
+  fill: #ffd84d;
+  opacity: 0.9;
+}
+
+/* Waits for Santa to land (the rider's transition), then drops with a bounce */
+.santa-present-fresh {
+  animation: santa-present-drop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 1.2s both;
+}
+
+.santa-present-fresh .santa-sparkles polygon {
+  animation: santa-sparkle 0.6s ease-in-out 2s 3 alternate both;
+}
+
+/* Snow */
+.santa-snowfall circle {
+  fill: #fff;
+  opacity: 0.85;
+  animation: santa-snow linear infinite;
+}
+
+/* Past the deadline: everything holds still and fades */
+.santa-scene-stopped svg {
+  filter: saturate(0.35);
+  opacity: 0.7;
+}
+
+.santa-scene-stopped .santa-bob {
+  animation: none;
+}
+
+.santa-scene-stopped .santa-snowfall {
+  display: none;
+}
+
+@keyframes santa-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes santa-wave {
+  from {
+    transform: rotate(-12deg);
+  }
+
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes santa-present-drop {
+  from {
+    transform: translateY(-70px);
+    opacity: 0;
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes santa-sparkle {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes santa-snow {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(160px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Santa simply appears at his new place; the present is just there */
+  .santa-rider,
+  .santa-step {
+    transition: none;
+  }
+
+  .santa-bob,
+  .santa-arm-wave,
+  .santa-present-fresh,
+  .santa-present-fresh .santa-sparkles polygon {
+    animation: none;
+  }
+
+  .santa-snowfall {
+    display: none;
+  }
 }

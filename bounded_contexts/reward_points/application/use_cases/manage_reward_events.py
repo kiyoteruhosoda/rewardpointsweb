@@ -26,7 +26,7 @@ from bounded_contexts.reward_points.application.dto.reward_event_dto import (
     to_dto,
 )
 from bounded_contexts.reward_points.application.family_access_resolver import FamilyAccessResolver
-from bounded_contexts.reward_points.domain.entities.reward_event import RewardEvent
+from bounded_contexts.reward_points.domain.entities.reward_event import EventLook, RewardEvent
 from bounded_contexts.reward_points.domain.exceptions import (
     MembershipNotFoundError,
     RewardEventCompletedError,
@@ -119,6 +119,7 @@ class CreateRewardEventCommand:
     reward_points: int
     goal_count: int
     deadline: date | None
+    look: EventLook = EventLook.STICKERS
 
 
 class CreateRewardEventUseCase:
@@ -138,6 +139,7 @@ class CreateRewardEventUseCase:
                 reward=command.reward_points,
                 goal_count=command.goal_count,
                 deadline=command.deadline,
+                look=command.look,
             )
         )
         return to_dto(event, today=today)

@@ -32,7 +32,14 @@ export interface RewardEvent {
   deadline: string | null
   /** Past the deadline and not filled. Decided by the server (the family's day boundary). */
   is_expired: boolean
+  /** How the card is drawn (task #1153). Sticking works the same for every look. */
+  look: EventLook
 }
+
+/** Plain sticker slots, or Santa coming closer with each sticker (task #1153). */
+export type EventLook = 'stickers' | 'santa'
+
+export const EVENT_LOOKS: readonly EventLook[] = ['stickers', 'santa']
 
 export interface RewardEventBoard {
   ledger_id: number
@@ -58,6 +65,7 @@ export interface NewRewardEvent {
   goal_count: number
   /** YYYY-MM-DD. null for no deadline. */
   deadline: string | null
+  look: EventLook
 }
 
 /** Maximum completion count (same as the server's MAX_GOAL_COUNT). */

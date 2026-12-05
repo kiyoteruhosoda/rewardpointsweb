@@ -22,6 +22,7 @@ function card(overrides: Partial<RewardEvent> = {}): RewardEvent {
     created_at: '2026-11-15T00:00:00Z',
     deadline: null,
     is_expired: false,
+    look: 'stickers',
     ...overrides,
   }
 }
@@ -137,5 +138,32 @@ describe('RewardEventCard', () => {
     renderCard(card({ stickers: [] }))
 
     expect(screen.queryByText('Made a mistake?')).not.toBeInTheDocument()
+  })
+
+  it('draws no Santa on a plain sticker card', () => {
+    renderCard(card())
+
+    expect(screen.queryByText(/Santa/)).not.toBeInTheDocument()
+  })
+
+  it('tells how far Santa still is on a Santa card', () => {
+    renderCard(card({ look: 'santa' }))
+
+    expect(screen.getByText('Santa is getting closer! 4 more to go')).toBeInTheDocument()
+    // The slots are still where stickers are stuck
+    expect(screen.getByRole('button', { name: 'Mark “はみがき” done once' })).toBeInTheDocument()
+  })
+
+  it('says Santa delivered the present once the Santa card is full', () => {
+    const stickers = [1, 2, 3, 4, 5].map((number) => ({ number, stuck_at: '2026-11-16T00:00:00Z' }))
+    renderCard(card({ look: 'santa', stickers, completed_at: '2026-11-16T00:00:00Z' }))
+
+    expect(screen.getByText('Santa delivered the present!')).toBeInTheDocument()
+  })
+
+  it('says Santa has stopped on an expired Santa card', () => {
+    renderCard(card({ look: 'santa', deadline: '2026-11-15', is_expired: true }))
+
+    expect(screen.getByText('The deadline has passed, so Santa has stopped')).toBeInTheDocument()
   })
 })

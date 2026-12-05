@@ -667,5 +667,12 @@
   "events.urlHint": "Save it as a bookmark or write it to an NFC tag to open this event directly.",
   "events.urlCopy": "Copy link",
   "events.urlCopied": "Link copied.",
-  "events.urlCopyFailed": "Could not copy. Press and hold the link field to select it and copy it by hand."
+  "events.urlCopyFailed": "Could not copy. Press and hold the link field to select it and copy it by hand.",
+  "events.fieldLook": "Look",
+  "events.look.stickers": "Stickers",
+  "events.look.santa": "Santa is coming",
+  "events.santaFarAway": "Santa is still far away. {left} more to bring him here!",
+  "events.santaComing": "Santa is getting closer! {left} more to go",
+  "events.santaArrived": "Santa delivered the present!",
+  "events.santaStopped": "The deadline has passed, so Santa has stopped"
 }

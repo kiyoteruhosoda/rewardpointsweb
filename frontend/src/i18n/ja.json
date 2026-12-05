@@ -667,5 +667,12 @@
   "events.urlHint": "ブックマークや NFC タグに書き込むと、このイベントのページを直接開けます。",
   "events.urlCopy": "URL をコピー",
   "events.urlCopied": "URL をコピーしました。",
-  "events.urlCopyFailed": "コピーできませんでした。URL の欄を長押しして選び、手でコピーしてください。"
+  "events.urlCopyFailed": "コピーできませんでした。URL の欄を長押しして選び、手でコピーしてください。",
+  "events.fieldLook": "見た目",
+  "events.look.stickers": "シール",
+  "events.look.santa": "サンタがやってくる",
+  "events.santaFarAway": "サンタさんは まだ とおくに いるよ。あと {left} かいで とどくよ",
+  "events.santaComing": "サンタさんが ちかづいてきた！ あと {left} かい",
+  "events.santaArrived": "サンタさんが プレゼントを とどけてくれたよ！",
+  "events.santaStopped": "きげんが すぎたので、サンタさんは とまっています"
 }

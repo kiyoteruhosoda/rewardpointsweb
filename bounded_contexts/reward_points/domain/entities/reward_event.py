@@ -20,12 +20,17 @@ The completion row is written with **one idempotency key per event**
 (``reward-event#<id>``). Even if two parents stick the last sticker at the same time, only
 one row enters the ledger. ``#`` never appears in user-sent keys
 (:func:`~...idempotency_key.is_derived`), so it cannot collide with hand-written rows.
+
+The look (``look``, task #1153) only changes how the card is drawn: plain stickers, or a Santa
+who comes one step closer with every sticker and hands over a present when the slots are full.
+It never changes what sticking does.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, datetime
+from enum import StrEnum
 
 from bounded_contexts.reward_points.domain.exceptions import (
     RewardEventCompletedError,
@@ -44,6 +49,15 @@ MAX_GOAL_COUNT = 50
 
 #: Base of the idempotency key for the completion row. Used as ``reward-event#<id>``
 IDEMPOTENCY_BASE = "reward-event"
+
+
+class EventLook(StrEnum):
+    """How the card is drawn (task #1153). Stored as the value string."""
+
+    #: Numbered slots that fill with stickers (ADR-0042)
+    STICKERS = "stickers"
+    #: Santa comes closer with each sticker and delivers a present on completion
+    SANTA = "santa"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -68,6 +82,8 @@ class RewardEvent:
     created_at: datetime
     #: Completed if filled by the end of this day. ``None`` if unset (stickers can be stuck forever)
     deadline: date | None = None
+    #: How the card is drawn. Does not affect sticking or the reward
+    look: EventLook = EventLook.STICKERS
 
     def __post_init__(self) -> None:
         # No event subtracts points on completion (spending is recorded by hand)
@@ -131,4 +147,4 @@ class RewardEvent:
         return True
 
 
-__all__ = ["IDEMPOTENCY_BASE", "MAX_GOAL_COUNT", "TITLE_MAX_LENGTH", "EventSticker", "RewardEvent"]
+__all__ = ["IDEMPOTENCY_BASE", "MAX_GOAL_COUNT", "TITLE_MAX_LENGTH", "EventLook", "EventSticker", "RewardEvent"]

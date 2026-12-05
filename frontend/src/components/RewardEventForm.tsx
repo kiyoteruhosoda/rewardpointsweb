@@ -13,7 +13,13 @@ import { usePendingAction } from '../hooks/usePendingAction'
 import { useRequiredText } from '../hooks/useRequiredText'
 import { useSessionValue } from '../hooks/useSessionDraft'
 import { useI18n } from '../i18n'
-import { MAX_GOAL_COUNT, TITLE_MAX_LENGTH, type NewRewardEvent } from '../services/rewardEvents'
+import {
+  EVENT_LOOKS,
+  MAX_GOAL_COUNT,
+  TITLE_MAX_LENGTH,
+  type EventLook,
+  type NewRewardEvent,
+} from '../services/rewardEvents'
 import { gridColumns } from '../services/stickerSheet'
 import { ActionButton } from './ActionButton'
 
@@ -34,6 +40,7 @@ export function RewardEventForm({ onCreate, today }: Props) {
   const [goal, setGoal] = useSessionValue('events.goal', DEFAULT_GOAL)
   // Empty means no deadline
   const [deadline, setDeadline] = useSessionValue('events.deadline', '')
+  const [look, setLook] = useSessionValue<EventLook>('events.look', 'stickers')
   const titleRef = useRequiredText(title, t('events.titleRequired'))
 
   const goalCount = Number(goal)
@@ -48,6 +55,7 @@ export function RewardEventForm({ onCreate, today }: Props) {
         reward_points: Number(reward),
         goal_count: goalCount,
         deadline: deadline === '' ? null : deadline,
+        look,
       })
     } catch {
       // Reporting is the caller's job. Keep the input as is
@@ -57,6 +65,7 @@ export function RewardEventForm({ onCreate, today }: Props) {
     setReward('')
     setGoal(DEFAULT_GOAL)
     setDeadline('')
+    setLook('stickers')
   })
 
   return (
@@ -111,6 +120,22 @@ export function RewardEventForm({ onCreate, today }: Props) {
             setDeadline(event.target.value)
           }}
         />
+      </label>
+      <label>
+        {t('events.fieldLook')}
+        <select
+          value={look}
+          onChange={(event) => {
+            const chosen = EVENT_LOOKS.find((value) => value === event.target.value)
+            if (chosen !== undefined) setLook(chosen)
+          }}
+        >
+          {EVENT_LOOKS.map((value) => (
+            <option key={value} value={value}>
+              {t(`events.look.${value}`)}
+            </option>
+          ))}
+        </select>
       </label>
       <ActionButton type="submit" pending={submitting}>
         {t('events.create')}

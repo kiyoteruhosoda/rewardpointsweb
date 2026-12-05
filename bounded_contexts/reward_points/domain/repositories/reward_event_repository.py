@@ -10,7 +10,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from bounded_contexts.reward_points.domain.entities.reward_event import RewardEvent
+from bounded_contexts.reward_points.domain.entities.reward_event import EventLook, RewardEvent
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -22,6 +22,7 @@ class NewRewardEvent:
     reward: int
     goal_count: int
     deadline: date | None = None
+    look: EventLook = EventLook.STICKERS
 
 
 class IRewardEventRepository(ABC):

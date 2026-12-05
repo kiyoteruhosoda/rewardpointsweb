@@ -67,6 +67,9 @@ function EventRow({ event, to, today }: RowProps) {
             <span className="event-card-reward">
               {t('events.reward', { points: event.reward_points })}
             </span>
+            {event.look === 'santa' && (
+              <span className="event-row-look">{t('events.look.santa')}</span>
+            )}
             {completed && event.completed_at !== null ? (
               <span className="event-row-done">
                 {t('events.completedOn', {

@@ -30,6 +30,8 @@ class RewardEventDTO:
     deadline: date | None
     #: Past the deadline and still not filled (judged by the family's day boundary)
     is_expired: bool
+    #: How the card is drawn (``EventLook`` value)
+    look: str
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -65,6 +67,7 @@ def to_dto(event: RewardEvent, *, today: date) -> RewardEventDTO:
         created_at=event.created_at,
         deadline=event.deadline,
         is_expired=event.is_expired(today),
+        look=event.look.value,
     )
 
 
