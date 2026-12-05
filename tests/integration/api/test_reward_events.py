@@ -135,7 +135,7 @@ def test_the_board_lists_the_cards_in_the_order_they_were_made(client: TestClien
         {"title": "はみがき", "reward_points": 10, "goal_count": 0},
         {"title": "はみがき", "reward_points": 10, "goal_count": 51},
         {"title": "あ" * 101, "reward_points": 10, "goal_count": 3},
-        {"title": "はみがき", "reward_points": 10, "goal_count": 3, "look": "reindeer"},
+        {"title": "はみがき", "reward_points": 10, "goal_count": 3, "look": "takarabune"},
     ],
 )
 def test_a_card_that_cannot_be_filled_or_gives_nothing_is_refused(
@@ -155,7 +155,23 @@ def test_a_card_is_plain_stickers_unless_a_look_is_chosen(client: TestClient, ho
     assert event["look"] == "stickers"
 
 
-@pytest.mark.parametrize("look", ["santa", "takarabune", "uguisu", "koinobori"])
+@pytest.mark.parametrize(
+    "look",
+    [
+        "tako",
+        "uguisu",
+        "chouchou",
+        "tsubame",
+        "koinobori",
+        "kaeru",
+        "nagareboshi",
+        "kabutomushi",
+        "tsukiusagi",
+        "obake",
+        "risu",
+        "santa",
+    ],
+)
 def test_every_visitor_look_can_be_chosen(client: TestClient, home: Home, look: str) -> None:
     event = _create(client, home, look=look)
 

@@ -3675,11 +3675,12 @@ tr.reversed {
 
 /* --- "Someone is coming" looks of an event card (task #1153, ADR-0066) ----- */
 
-/* Sky, ground and the sun or moon per look. The root values are Christmas; the others override them */
-.journey-scene[data-look='takarabune'] {
-  --journey-sky-top: #cdbdf2;
-  --journey-sky-bottom: #ffe6ef;
-  --journey-orb: #e8455a;
+/* Sky, ground and the sun or moon per look. The root values are December; the others override them */
+
+.journey-scene[data-look='tako'] {
+  --journey-sky-top: #a7d3f7;
+  --journey-sky-bottom: #eaf4ff;
+  --journey-orb: #fff1a8;
   --journey-orb-opacity: 1;
   --journey-star-opacity: 0;
 }
@@ -3687,46 +3688,198 @@ tr.reversed {
 .journey-scene[data-look='uguisu'] {
   --journey-sky-top: #bfe3f7;
   --journey-sky-bottom: #f1f9e6;
-  --journey-ground: #d4ecc0;
-  --journey-ground-edge: #a9cf8e;
   --journey-orb: #fff1a8;
   --journey-orb-opacity: 1;
   --journey-star-opacity: 0;
+  --journey-ground: #d4ecc0;
+  --journey-ground-edge: #a9cf8e;
+}
+
+.journey-scene[data-look='chouchou'] {
+  --journey-sky-top: #c3e6f7;
+  --journey-sky-bottom: #fbefff;
+  --journey-orb: #fff1a8;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0;
+  --journey-ground: #d4ecc0;
+  --journey-ground-edge: #a9cf8e;
+}
+
+.journey-scene[data-look='tsubame'] {
+  --journey-sky-top: #9fd3f5;
+  --journey-sky-bottom: #fde8f0;
+  --journey-orb: #fff1a8;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0;
+  --journey-ground: #d0eab9;
+  --journey-ground-edge: #a3cd86;
 }
 
 .journey-scene[data-look='koinobori'] {
   --journey-sky-top: #7cc3f5;
   --journey-sky-bottom: #dcf1ff;
-  --journey-ground: #cdeab8;
-  --journey-ground-edge: #9fcd84;
   --journey-orb: #ffe066;
   --journey-orb-opacity: 1;
   --journey-star-opacity: 0;
+  --journey-ground: #cdeab8;
+  --journey-ground-edge: #9fcd84;
 }
 
-:root[data-theme='dark'] .journey-scene[data-look='takarabune'] {
-  --journey-sky-top: #141a3d;
-  --journey-sky-bottom: #3b2d5e;
-  --journey-orb: #ff6b81;
-  --journey-star-opacity: 0.8;
+.journey-scene[data-look='kaeru'] {
+  --journey-sky-top: #9fb3c8;
+  --journey-sky-bottom: #e0e8ef;
+  --journey-orb: #ffffff;
+  --journey-orb-opacity: 0;
+  --journey-star-opacity: 0;
+  --journey-ground: #c8e3b5;
+  --journey-ground-edge: #9cc487;
+}
+
+.journey-scene[data-look='nagareboshi'] {
+  --journey-sky-top: #2f3f86;
+  --journey-sky-bottom: #8095d6;
+  --journey-orb: #fff3b0;
+  --journey-orb-opacity: 0.9;
+  --journey-star-opacity: 0.95;
+  --journey-ground: #a9cf96;
+  --journey-ground-edge: #7fae6c;
+}
+
+.journey-scene[data-look='kabutomushi'] {
+  --journey-sky-top: #5fb4f2;
+  --journey-sky-bottom: #d7efff;
+  --journey-orb: #ffe066;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0;
+  --journey-ground: #bfe3a5;
+  --journey-ground-edge: #8fc275;
+}
+
+.journey-scene[data-look='tsukiusagi'] {
+  --journey-sky-top: #2c3a73;
+  --journey-sky-bottom: #8a9bd4;
+  --journey-orb: #fff3b0;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0.9;
+  --journey-ground: #b9cf9a;
+  --journey-ground-edge: #8eac70;
+}
+
+.journey-scene[data-look='obake'] {
+  --journey-sky-top: #5a4a9c;
+  --journey-sky-bottom: #c6b8ee;
+  --journey-orb: #fff3b0;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0.7;
+  --journey-ground: #cfc6e8;
+  --journey-ground-edge: #a89cd0;
+}
+
+.journey-scene[data-look='risu'] {
+  --journey-sky-top: #a9cdef;
+  --journey-sky-bottom: #fbf3df;
+  --journey-orb: #fff1a8;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0;
+  --journey-ground: #ddd2a2;
+  --journey-ground-edge: #b8a874;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='tako'] {
+  --journey-sky-top: #0e1838;
+  --journey-sky-bottom: #2a3d6e;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.95;
 }
 
 :root[data-theme='dark'] .journey-scene[data-look='uguisu'] {
   --journey-sky-top: #10223a;
   --journey-sky-bottom: #24435a;
-  --journey-ground: #2d4a35;
-  --journey-ground-edge: #47704f;
   --journey-orb: #fff3b0;
   --journey-star-opacity: 0.85;
+  --journey-ground: #2d4a35;
+  --journey-ground-edge: #47704f;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='chouchou'] {
+  --journey-sky-top: #121f3a;
+  --journey-sky-bottom: #2e3a5e;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.85;
+  --journey-ground: #2d4a35;
+  --journey-ground-edge: #47704f;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='tsubame'] {
+  --journey-sky-top: #0f2140;
+  --journey-sky-bottom: #2c3d63;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.85;
+  --journey-ground: #2d4a35;
+  --journey-ground-edge: #47704f;
 }
 
 :root[data-theme='dark'] .journey-scene[data-look='koinobori'] {
   --journey-sky-top: #0c1d3a;
   --journey-sky-bottom: #1f4470;
-  --journey-ground: #2b4a33;
-  --journey-ground-edge: #45704f;
   --journey-orb: #fff3b0;
   --journey-star-opacity: 0.85;
+  --journey-ground: #2b4a33;
+  --journey-ground-edge: #45704f;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='kaeru'] {
+  --journey-sky-top: #141c2a;
+  --journey-sky-bottom: #2c3a4c;
+  --journey-orb: #ffffff;
+  --journey-star-opacity: 0;
+  --journey-ground: #28402f;
+  --journey-ground-edge: #3f6048;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='nagareboshi'] {
+  --journey-sky-top: #0a1230;
+  --journey-sky-bottom: #22336a;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.95;
+  --journey-ground: #24402c;
+  --journey-ground-edge: #3b6045;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='kabutomushi'] {
+  --journey-sky-top: #0c1d3a;
+  --journey-sky-bottom: #1f4470;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.85;
+  --journey-ground: #2b4a33;
+  --journey-ground-edge: #45704f;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='tsukiusagi'] {
+  --journey-sky-top: #0b1432;
+  --journey-sky-bottom: #26346a;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.95;
+  --journey-ground: #34452c;
+  --journey-ground-edge: #4f6440;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='obake'] {
+  --journey-sky-top: #1c1438;
+  --journey-sky-bottom: #3d2e66;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.9;
+  --journey-ground: #2e2a45;
+  --journey-ground-edge: #4a4370;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='risu'] {
+  --journey-sky-top: #10223a;
+  --journey-sky-bottom: #2a3d5a;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.85;
+  --journey-ground: #3e3a2a;
+  --journey-ground-edge: #5c5640;
 }
 
 .journey-scene {
@@ -3852,6 +4005,20 @@ tr.reversed {
   animation: journey-swim 0.8s ease-in-out infinite alternate;
 }
 
+.journey-flutter {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: journey-flutter 0.3s ease-in-out infinite alternate;
+}
+
+.journey-hop {
+  animation: journey-hop 0.9s ease-in-out infinite;
+}
+
+.journey-float {
+  animation: journey-float 2s ease-in-out infinite;
+}
+
 /* Christmas */
 .santa-wreath {
   fill: none;
@@ -3946,70 +4113,114 @@ tr.reversed {
   stroke-linejoin: round;
 }
 
-/* New Year */
-.takarabune-cloud circle {
+/* Shared bits of the casts */
+.journey-eye-white {
   fill: #fff;
-  opacity: 0.95;
 }
 
-.takarabune-mast {
-  stroke: #6b5240;
-  stroke-width: 3;
+.journey-cheek {
+  fill: #ff9fb5;
+  opacity: 0.7;
 }
 
-.takarabune-sail {
-  fill: #fffaf0;
-  stroke: #c9b37a;
-  stroke-width: 1;
+.journey-beak {
+  fill: #4a3b2a;
 }
 
-.takarabune-mark {
-  fill: #c3202e;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.takarabune-pennant {
-  fill: #e5487a;
-}
-
-.takarabune-gold {
+.journey-gold {
   fill: #e2b203;
 }
 
-.takarabune-hull {
-  fill: #b3263a;
-  stroke: #7d1626;
-  stroke-width: 1;
+.journey-branch {
+  fill: none;
+  stroke: #6b4a3a;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
-.takarabune-trim {
-  stroke: #e2b203;
-  stroke-width: 2.5;
+.journey-stem {
+  fill: none;
+  stroke: #3f8a52;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
-.takarabune-envelope {
-  fill: #fde4ee;
-  stroke: #e5487a;
+.journey-leaf {
+  fill: #3f9a5a;
+}
+
+.journey-blossom circle {
+  fill: #f7a8c4;
+}
+
+.journey-blossom-peach circle {
+  fill: #f27aa6;
+}
+
+.journey-blossom-cherry circle {
+  fill: #ffd3e1;
+}
+
+.journey-blossom .journey-blossom-heart {
+  fill: #e2b203;
+}
+
+/* January: kite and spinning top */
+.kite-face {
+  fill: #d62f3a;
+}
+
+.kite-emblem {
+  fill: #fff;
+}
+
+.kite-stick {
+  fill: none;
+  stroke: #6b5240;
+  stroke-width: 1.5;
+}
+
+.kite-tail {
+  fill: none;
+  stroke: #6b5240;
   stroke-width: 1.2;
 }
 
-.takarabune-band {
-  stroke: #e5487a;
-  stroke-width: 3;
+.kite-bow {
+  fill: #7a5cd6;
 }
 
-.takarabune-bamboo {
+.top-disc {
+  fill: #6e56cf;
+}
+
+.top-body {
+  fill: #e5487a;
+}
+
+.top-stripe {
+  fill: none;
+  stroke: #ffd84d;
+  stroke-width: 2.5;
+}
+
+.top-stem {
+  stroke: #6b5240;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.kadomatsu-bamboo {
   stroke: #3f9a5a;
   stroke-width: 3;
   stroke-linecap: round;
 }
 
-.takarabune-pine {
+.kadomatsu-pine {
   fill: #2f7a45;
 }
 
-/* Spring */
+/* February: bush warbler */
 .uguisu-body {
   fill: #8a9a3e;
 }
@@ -4022,10 +4233,6 @@ tr.reversed {
   fill: #6f7d2c;
 }
 
-.uguisu-beak {
-  fill: #4a3b2a;
-}
-
 .uguisu-brow {
   fill: none;
   stroke: #e8ecc4;
@@ -4033,22 +4240,49 @@ tr.reversed {
   stroke-linecap: round;
 }
 
-.uguisu-branch {
-  fill: none;
-  stroke: #6b4a3a;
-  stroke-width: 2;
+/* March: butterfly */
+.butterfly-wing {
+  fill: #ffd84d;
+  stroke: #c9a400;
+  stroke-width: 1;
+}
+
+.butterfly-spot {
+  fill: #f27aa6;
+}
+
+.butterfly-body {
+  stroke: #3a3550;
+  stroke-width: 3;
   stroke-linecap: round;
 }
 
-.uguisu-blossom circle {
-  fill: #f7a8c4;
+.butterfly-feeler {
+  fill: none;
+  stroke: #3a3550;
+  stroke-width: 1.2;
 }
 
-.uguisu-blossom .uguisu-blossom-heart {
-  fill: #e2b203;
+/* April: swallow */
+.swallow-back {
+  fill: #26305e;
 }
 
-/* Children's Day */
+/* Navy on a night sky needs an outline to be seen */
+:root[data-theme='dark'] .swallow-back {
+  stroke: #c9d6ee;
+  stroke-width: 1;
+}
+
+.swallow-belly {
+  fill: #fff;
+}
+
+.swallow-throat {
+  fill: #d62f3a;
+}
+
+/* May: carp streamer and helmet */
 .koinobori-body {
   fill: #e5384f;
   stroke: #a3193a;
@@ -4061,34 +4295,282 @@ tr.reversed {
   stroke-width: 1.5;
 }
 
-.koinobori-eye-white {
-  fill: #fff;
-}
-
 .koinobori-mouth {
   fill: none;
   stroke: #ffd84d;
   stroke-width: 2;
 }
 
-.koinobori-helmet {
+.kabuto-helmet {
   fill: #2c3a73;
 }
 
-.koinobori-horn {
+.kabuto-horn {
   fill: none;
   stroke: #e2b203;
   stroke-width: 3;
   stroke-linecap: round;
 }
 
-.koinobori-crest {
-  fill: #e2b203;
-}
-
-.koinobori-pole {
+.carp-pole {
   stroke: #8a7a66;
   stroke-width: 3;
+}
+
+/* June: frog and hydrangea */
+.frog-umbrella {
+  fill: #3d7be0;
+  stroke: #2a5bb0;
+  stroke-width: 1;
+}
+
+.frog-handle {
+  fill: none;
+  stroke: #4a3b2a;
+  stroke-width: 2;
+}
+
+.frog-skin {
+  fill: #45a35a;
+}
+
+.frog-mouth,
+.frog-arm {
+  fill: none;
+  stroke: #2b6b3a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.hydrangea-floret {
+  fill: #6f8ff0;
+}
+
+.hydrangea-floret-alt {
+  fill: #a98be8;
+}
+
+/* July: shooting star and Tanabata bamboo */
+.star-body {
+  fill: #ffd84d;
+  stroke: #e2b203;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.star-mouth {
+  fill: none;
+  stroke: #4a3b2a;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.star-tail {
+  stroke: #fff3b0;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.star-tail-1 {
+  opacity: 0.35;
+}
+
+.star-tail-2 {
+  opacity: 0.6;
+}
+
+.star-tail-3 {
+  opacity: 0.45;
+}
+
+.bamboo-stem,
+.bamboo-twig {
+  fill: none;
+  stroke: #3f9a5a;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.bamboo-twig {
+  stroke-width: 1.5;
+}
+
+.tanzaku-pink {
+  fill: #f27aa6;
+}
+
+.tanzaku-blue {
+  fill: #6f8ff0;
+}
+
+.tanzaku-yellow {
+  fill: #ffd84d;
+}
+
+.tanzaku-purple {
+  fill: #a98be8;
+}
+
+/* August: rhinoceros beetle, watermelon and sunflower */
+.beetle-shell {
+  fill: #5a3a24;
+}
+
+.beetle-head,
+.beetle-leg,
+.beetle-horn {
+  fill: #3d2616;
+  stroke: #3d2616;
+}
+
+.beetle-leg {
+  fill: none;
+  stroke-width: 2;
+}
+
+.beetle-horn {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.beetle-shine {
+  fill: #fff;
+  opacity: 0.3;
+}
+
+.beetle-wing {
+  fill: #dfe9f5;
+  opacity: 0.75;
+}
+
+.melon-flesh {
+  fill: #ef4a5a;
+}
+
+.melon-rind {
+  fill: none;
+  stroke: #2f8f4e;
+  stroke-width: 3.5;
+}
+
+.sunflower-petals {
+  fill: #ffd84d;
+}
+
+.sunflower-heart {
+  fill: #6b4a3a;
+}
+
+/* September: moon rabbit and dumplings */
+.rabbit-fur {
+  fill: #fff;
+  stroke: #c8cde0;
+  stroke-width: 1;
+}
+
+.rabbit-ear-inner {
+  fill: none;
+  stroke: #ffb3c7;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.rabbit-nose {
+  fill: #ff8fab;
+}
+
+.dango {
+  fill: #fff;
+  stroke: #c8cde0;
+  stroke-width: 1;
+}
+
+.dango-stand {
+  fill: #d9c49a;
+}
+
+.pampas {
+  fill: none;
+  stroke: #e8dcb8;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+/* October: friendly ghost and sweets */
+.ghost-body {
+  fill: #fff;
+  stroke: #c9c0e8;
+  stroke-width: 1;
+}
+
+.ghost-arm {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.ghost-mouth {
+  fill: #e5487a;
+}
+
+.lolly-stick {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.lolly {
+  fill: #a98be8;
+}
+
+.lolly-swirl {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.candy-pink {
+  fill: #f27aa6;
+}
+
+.candy-green {
+  fill: #5cc98a;
+}
+
+.bat {
+  fill: #2a2440;
+}
+
+:root[data-theme='dark'] .bat {
+  fill: #8a7fc0;
+}
+
+/* November: squirrel on a leaf, acorns */
+.squirrel-leaf {
+  fill: #d64545;
+}
+
+.squirrel-leaf-vein {
+  fill: none;
+  stroke: #a32d2d;
+  stroke-width: 1;
+}
+
+.squirrel-fur {
+  fill: #8a6a52;
+}
+
+.squirrel-belly {
+  fill: #ead9c6;
+}
+
+.acorn-nut {
+  fill: #9a7350;
+}
+
+.acorn-cap {
+  fill: #5e4430;
 }
 
 /* Gift at the door */
@@ -4119,6 +4601,23 @@ tr.reversed {
 .journey-weather-petals circle {
   fill: #f7a8c4;
   opacity: 0.9;
+}
+
+.journey-weather-leaves circle {
+  fill: #d64545;
+  opacity: 0.9;
+}
+
+.journey-weather-leaves circle:nth-child(odd) {
+  fill: #e2b203;
+}
+
+.journey-weather path {
+  stroke: #e3ecf7;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.8;
+  animation: journey-fall linear infinite;
 }
 
 /* Past the deadline: the visitor turns round and goes home, the lit steps go out */
@@ -4185,6 +4684,38 @@ tr.reversed {
   }
 }
 
+@keyframes journey-flutter {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0.45);
+  }
+}
+
+@keyframes journey-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  40% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes journey-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 @keyframes journey-swim {
   from {
     transform: skewY(-4deg);
@@ -4243,6 +4774,9 @@ tr.reversed {
   .journey-flap,
   .journey-swim,
   .journey-swim-fast,
+  .journey-flutter,
+  .journey-hop,
+  .journey-float,
   .journey-scene-gone .journey-leaving,
   .journey-gift-fresh,
   .journey-gift-fresh .journey-sparkles polygon {

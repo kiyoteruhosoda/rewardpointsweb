@@ -147,9 +147,10 @@ describe('RewardEventCard', () => {
   })
 
   it.each([
-    ['takarabune', 'The treasure ship is getting closer! 4 more to go'],
+    ['tako', 'The kite is getting closer! 4 more to go'],
     ['uguisu', 'The bush warbler is getting closer! 4 more to go'],
-    ['koinobori', 'The carp streamer is getting closer! 4 more to go'],
+    ['kaeru', 'The frog is getting closer! 4 more to go'],
+    ['obake', 'The friendly ghost is getting closer! 4 more to go'],
   ] as const)('tells how far the visitor of the %s look still is', (look, message) => {
     renderCard(card({ look }))
 
@@ -168,12 +169,12 @@ describe('RewardEventCard', () => {
     const stickers = [1, 2, 3, 4, 5].map((number) => ({ number, stuck_at: '2026-11-16T00:00:00Z' }))
     renderCard(card({ look: 'santa', stickers, completed_at: '2026-11-16T00:00:00Z' }))
 
-    expect(screen.getByText('Santa delivered the present!')).toBeInTheDocument()
+    expect(screen.getByText('Santa brought you a present!')).toBeInTheDocument()
   })
 
   it('says Santa flew home on an expired Santa card', () => {
     renderCard(card({ look: 'santa', deadline: '2026-11-15', is_expired: true }))
 
-    expect(screen.getByText('The deadline passed, so Santa flew back home')).toBeInTheDocument()
+    expect(screen.getByText('The deadline passed, so Santa went back home')).toBeInTheDocument()
   })
 })
