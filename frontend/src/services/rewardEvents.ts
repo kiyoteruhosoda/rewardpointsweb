@@ -38,20 +38,29 @@ export interface RewardEvent {
 
 /**
  * Someone who comes one step closer with each sticker and brings a gift at the end (task #1153,
- * ADR-0066). In the order of the year's events, starting with Christmas.
+ * ADR-0066). One per month, January to December.
  */
-export type JourneyLook = 'santa' | 'takarabune' | 'uguisu' | 'koinobori'
+export const JOURNEY_LOOKS = [
+  'tako',
+  'uguisu',
+  'chouchou',
+  'tsubame',
+  'koinobori',
+  'kaeru',
+  'nagareboshi',
+  'kabutomushi',
+  'tsukiusagi',
+  'obake',
+  'risu',
+  'santa',
+] as const
+
+export type JourneyLook = (typeof JOURNEY_LOOKS)[number]
 
 /** Plain sticker slots, or one of the "someone is coming" looks. */
 export type EventLook = 'stickers' | JourneyLook
 
-export const EVENT_LOOKS: readonly EventLook[] = [
-  'stickers',
-  'santa',
-  'takarabune',
-  'uguisu',
-  'koinobori',
-]
+export const EVENT_LOOKS: readonly EventLook[] = ['stickers', ...JOURNEY_LOOKS]
 
 export interface RewardEventBoard {
   ledger_id: number

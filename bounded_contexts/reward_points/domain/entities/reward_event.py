@@ -22,9 +22,8 @@ one row enters the ledger. ``#`` never appears in user-sent keys
 (:func:`~...idempotency_key.is_derived`), so it cannot collide with hand-written rows.
 
 The look (``look``, task #1153, ADR-0066) only changes how the card is drawn: plain stickers, or
-a visitor (Santa, the treasure ship, the bush warbler, the carp streamer) who comes one step
-closer with every sticker and hands over a gift when the slots are full. It never changes what
-sticking does.
+a visitor (one per month, such as Santa in December) who comes one step closer with every
+sticker and hands over a gift when the slots are full. It never changes what sticking does.
 """
 
 from __future__ import annotations
@@ -53,18 +52,37 @@ IDEMPOTENCY_BASE = "reward-event"
 
 
 class EventLook(StrEnum):
-    """How the card is drawn (task #1153). Stored as the value string."""
+    """How the card is drawn (task #1153, ADR-0066). Stored as the value string.
+
+    Besides plain stickers there is one visitor per month, January to December.
+    """
 
     #: Numbered slots that fill with stickers (ADR-0042)
     STICKERS = "stickers"
-    #: Christmas: Santa comes closer with each sticker and delivers a present on completion
-    SANTA = "santa"
-    #: New Year: the treasure ship sails in and brings a New Year's gift
-    TAKARABUNE = "takarabune"
-    #: Spring: the bush warbler flies in with a sprig of plum blossom
+    #: January: a kite brings a spinning top
+    TAKO = "tako"
+    #: February: the bush warbler brings a sprig of plum blossom
     UGUISU = "uguisu"
-    #: Children's Day: the carp streamer swims in with a samurai helmet
+    #: March: a butterfly brings peach blossom
+    CHOUCHOU = "chouchou"
+    #: April: a swallow brings cherry blossom
+    TSUBAME = "tsubame"
+    #: May: a carp streamer brings a samurai helmet
     KOINOBORI = "koinobori"
+    #: June: a frog under an umbrella brings hydrangea
+    KAERU = "kaeru"
+    #: July: a shooting star brings Tanabata bamboo
+    NAGAREBOSHI = "nagareboshi"
+    #: August: a rhinoceros beetle brings a watermelon
+    KABUTOMUSHI = "kabutomushi"
+    #: September: the moon rabbit brings moon-viewing dumplings
+    TSUKIUSAGI = "tsukiusagi"
+    #: October: a friendly ghost brings sweets
+    OBAKE = "obake"
+    #: November: a squirrel on a falling leaf brings acorns
+    RISU = "risu"
+    #: December: Santa comes with each sticker and delivers a present on completion
+    SANTA = "santa"
 
 
 @dataclass(frozen=True, kw_only=True)

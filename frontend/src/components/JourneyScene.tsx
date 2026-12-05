@@ -20,7 +20,7 @@ import type { ReactNode } from 'react'
 
 import { useI18n } from '../i18n'
 import type { JourneyLook } from '../services/rewardEvents'
-import { JOURNEY_CASTS, trailStar } from './journeyCasts'
+import { JOURNEY_CASTS, trailStar, type JourneyWeather } from './journeyCasts'
 
 interface Props {
   look: JourneyLook
@@ -100,6 +100,26 @@ function House({ snowyRoof, decoration }: { snowyRoof: boolean; decoration: Reac
   )
 }
 
+/** Snow, petals, leaves or rain falling over the whole picture. */
+function Weather({ kind }: { kind: JourneyWeather }) {
+  if (kind === 'none') return null
+  return (
+    <g className={`journey-weather journey-weather-${kind}`}>
+      {FALLING.map((item) => {
+        const timing = {
+          animationDelay: `${item.delay}s`,
+          animationDuration: `${kind === 'rain' ? item.duration / 5 : item.duration}s`,
+        }
+        return kind === 'rain' ? (
+          <path key={item.x} d={`M${item.x} -14 l-3 9`} style={timing} />
+        ) : (
+          <circle key={item.x} cx={item.x} cy="-6" r={kind === 'snow' ? 1.8 : 2.2} style={timing} />
+        )
+      })}
+    </g>
+  )
+}
+
 /** The message under the picture, in the cast's own words. */
 function useJourneyMessage(look: JourneyLook, props: Omit<Props, 'look' | 'freshlyCompleted'>) {
   const { t } = useI18n()
@@ -145,7 +165,7 @@ export function JourneyScene({ look, count, goal, completed, expired, freshlyCom
           />
         ))}
         <path d="M0 128 Q90 112 180 126 T360 122 V150 H0 Z" className="journey-ground" />
-        <House snowyRoof={cast.snowyRoof} decoration={cast.doorDecoration} />
+        <House snowyRoof={cast.snowyRoof} decoration={cast.decoration} />
         <g className="journey-trail">
           {steps.map((step) => {
             const point = flightPoint(step / goal)
@@ -176,22 +196,7 @@ export function JourneyScene({ look, count, goal, completed, expired, freshlyCom
             </g>
           </g>
         </g>
-        {cast.weather !== 'none' && (
-          <g className={`journey-weather journey-weather-${cast.weather}`}>
-            {FALLING.map((item) => (
-              <circle
-                key={item.x}
-                cx={item.x}
-                cy="-6"
-                r={cast.weather === 'petals' ? 2.2 : 1.8}
-                style={{
-                  animationDelay: `${item.delay}s`,
-                  animationDuration: `${item.duration}s`,
-                }}
-              />
-            ))}
-          </g>
-        )}
+        <Weather kind={cast.weather} />
       </svg>
       <figcaption className="journey-message">{message}</figcaption>
     </figure>
