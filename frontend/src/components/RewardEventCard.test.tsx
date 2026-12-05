@@ -140,10 +140,20 @@ describe('RewardEventCard', () => {
     expect(screen.queryByText('Made a mistake?')).not.toBeInTheDocument()
   })
 
-  it('draws no Santa on a plain sticker card', () => {
+  it('draws no visitor on a plain sticker card', () => {
     renderCard(card())
 
-    expect(screen.queryByText(/Santa/)).not.toBeInTheDocument()
+    expect(document.querySelector('.journey-scene')).toBeNull()
+  })
+
+  it.each([
+    ['takarabune', 'The treasure ship is getting closer! 4 more to go'],
+    ['uguisu', 'The bush warbler is getting closer! 4 more to go'],
+    ['koinobori', 'The carp streamer is getting closer! 4 more to go'],
+  ] as const)('tells how far the visitor of the %s look still is', (look, message) => {
+    renderCard(card({ look }))
+
+    expect(screen.getByText(message)).toBeInTheDocument()
   })
 
   it('tells how far Santa still is on a Santa card', () => {
@@ -161,9 +171,9 @@ describe('RewardEventCard', () => {
     expect(screen.getByText('Santa delivered the present!')).toBeInTheDocument()
   })
 
-  it('says Santa has stopped on an expired Santa card', () => {
+  it('says Santa flew home on an expired Santa card', () => {
     renderCard(card({ look: 'santa', deadline: '2026-11-15', is_expired: true }))
 
-    expect(screen.getByText('The deadline has passed, so Santa has stopped')).toBeInTheDocument()
+    expect(screen.getByText('The deadline passed, so Santa flew back home')).toBeInTheDocument()
   })
 })

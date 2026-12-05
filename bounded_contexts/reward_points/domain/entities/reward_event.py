@@ -21,9 +21,10 @@ The completion row is written with **one idempotency key per event**
 one row enters the ledger. ``#`` never appears in user-sent keys
 (:func:`~...idempotency_key.is_derived`), so it cannot collide with hand-written rows.
 
-The look (``look``, task #1153) only changes how the card is drawn: plain stickers, or a Santa
-who comes one step closer with every sticker and hands over a present when the slots are full.
-It never changes what sticking does.
+The look (``look``, task #1153, ADR-0066) only changes how the card is drawn: plain stickers, or
+a visitor (Santa, the treasure ship, the bush warbler, the carp streamer) who comes one step
+closer with every sticker and hands over a gift when the slots are full. It never changes what
+sticking does.
 """
 
 from __future__ import annotations
@@ -56,8 +57,14 @@ class EventLook(StrEnum):
 
     #: Numbered slots that fill with stickers (ADR-0042)
     STICKERS = "stickers"
-    #: Santa comes closer with each sticker and delivers a present on completion
+    #: Christmas: Santa comes closer with each sticker and delivers a present on completion
     SANTA = "santa"
+    #: New Year: the treasure ship sails in and brings a New Year's gift
+    TAKARABUNE = "takarabune"
+    #: Spring: the bush warbler flies in with a sprig of plum blossom
+    UGUISU = "uguisu"
+    #: Children's Day: the carp streamer swims in with a samurai helmet
+    KOINOBORI = "koinobori"
 
 
 @dataclass(frozen=True, kw_only=True)

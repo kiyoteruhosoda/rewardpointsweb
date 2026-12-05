@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { flightPoint, flightProgress } from './SantaScene'
+import { flightPoint, flightProgress } from './JourneyScene'
 
 describe('flightProgress', () => {
   it('is the share of stickers stuck', () => {

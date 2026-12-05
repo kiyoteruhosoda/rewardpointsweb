@@ -155,6 +155,13 @@ def test_a_card_is_plain_stickers_unless_a_look_is_chosen(client: TestClient, ho
     assert event["look"] == "stickers"
 
 
+@pytest.mark.parametrize("look", ["santa", "takarabune", "uguisu", "koinobori"])
+def test_every_visitor_look_can_be_chosen(client: TestClient, home: Home, look: str) -> None:
+    event = _create(client, home, look=look)
+
+    assert event["look"] == look
+
+
 def test_a_santa_card_keeps_its_look_and_fills_like_any_other(client: TestClient, home: Home) -> None:
     event = _create(client, home, look="santa", goal_count=2, reward_points=30)
     _stick(client, home, event, number=1)
