@@ -43,17 +43,19 @@
   --pet-happy-ink: #a3195c;
   --pet-lonely-soft: #dcefff;
   --pet-lonely-ink: #1d5a92;
-  /* Santa look (task #1153): a soft winter evening by day, a deep blue night in dark */
-  --santa-sky-top: #a9c8f5;
-  --santa-sky-bottom: #e6f0ff;
-  --santa-snow: #fff;
-  --santa-snow-edge: #c9d8ee;
-  --santa-star: #fff;
-  --santa-star-opacity: 0.55;
-  --santa-step: #b5c6e0;
-  --santa-step-lit: #e2b203;
-  --santa-tag-soft: #ffe1e6;
-  --santa-tag-ink: #a3193a;
+  /* "Someone is coming" looks (task #1153). These are Christmas; other looks override the sky */
+  --journey-sky-top: #a9c8f5;
+  --journey-sky-bottom: #e6f0ff;
+  --journey-ground: #fff;
+  --journey-ground-edge: #c9d8ee;
+  --journey-star: #fff;
+  --journey-star-opacity: 0.55;
+  --journey-orb: #fff3b0;
+  --journey-orb-opacity: 0.55;
+  --journey-step: #b5c6e0;
+  --journey-step-lit: #e2b203;
+  --journey-tag-soft: #ffe1e6;
+  --journey-tag-ink: #a3193a;
 }
 
 :root[data-theme='dark'] {
@@ -88,16 +90,18 @@
   --pet-happy-ink: #ff9fcd;
   --pet-lonely-soft: #1b2f45;
   --pet-lonely-ink: #9fd2ff;
-  --santa-sky-top: #0e1838;
-  --santa-sky-bottom: #2a3d6e;
-  --santa-snow: #dfe7f5;
-  --santa-snow-edge: #9fb0cc;
-  --santa-star: #fff6c9;
-  --santa-star-opacity: 0.95;
-  --santa-step: #46557a;
-  --santa-step-lit: #ffd84d;
-  --santa-tag-soft: #4a1a28;
-  --santa-tag-ink: #ff9fb5;
+  --journey-sky-top: #0e1838;
+  --journey-sky-bottom: #2a3d6e;
+  --journey-ground: #dfe7f5;
+  --journey-ground-edge: #9fb0cc;
+  --journey-star: #fff6c9;
+  --journey-star-opacity: 0.95;
+  --journey-orb: #fff3b0;
+  --journey-orb-opacity: 0.95;
+  --journey-step: #46557a;
+  --journey-step-lit: #ffd84d;
+  --journey-tag-soft: #4a1a28;
+  --journey-tag-ink: #ff9fb5;
 }
 
 :root {
@@ -1637,8 +1641,8 @@ tr.reversed {
 .event-row-look {
   padding: 0.1rem 0.5rem;
   border-radius: 999px;
-  background: var(--santa-tag-soft);
-  color: var(--santa-tag-ink);
+  background: var(--journey-tag-soft);
+  color: var(--journey-tag-ink);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -3669,116 +3673,195 @@ tr.reversed {
   font-weight: 600;
 }
 
-/* --- Santa look of an event card (task #1153) ------------------------------ */
+/* --- "Someone is coming" looks of an event card (task #1153, ADR-0066) ----- */
 
-.santa-scene {
+/* Sky, ground and the sun or moon per look. The root values are Christmas; the others override them */
+.journey-scene[data-look='takarabune'] {
+  --journey-sky-top: #cdbdf2;
+  --journey-sky-bottom: #ffe6ef;
+  --journey-orb: #e8455a;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0;
+}
+
+.journey-scene[data-look='uguisu'] {
+  --journey-sky-top: #bfe3f7;
+  --journey-sky-bottom: #f1f9e6;
+  --journey-ground: #d4ecc0;
+  --journey-ground-edge: #a9cf8e;
+  --journey-orb: #fff1a8;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0;
+}
+
+.journey-scene[data-look='koinobori'] {
+  --journey-sky-top: #7cc3f5;
+  --journey-sky-bottom: #dcf1ff;
+  --journey-ground: #cdeab8;
+  --journey-ground-edge: #9fcd84;
+  --journey-orb: #ffe066;
+  --journey-orb-opacity: 1;
+  --journey-star-opacity: 0;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='takarabune'] {
+  --journey-sky-top: #141a3d;
+  --journey-sky-bottom: #3b2d5e;
+  --journey-orb: #ff6b81;
+  --journey-star-opacity: 0.8;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='uguisu'] {
+  --journey-sky-top: #10223a;
+  --journey-sky-bottom: #24435a;
+  --journey-ground: #2d4a35;
+  --journey-ground-edge: #47704f;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.85;
+}
+
+:root[data-theme='dark'] .journey-scene[data-look='koinobori'] {
+  --journey-sky-top: #0c1d3a;
+  --journey-sky-bottom: #1f4470;
+  --journey-ground: #2b4a33;
+  --journey-ground-edge: #45704f;
+  --journey-orb: #fff3b0;
+  --journey-star-opacity: 0.85;
+}
+
+.journey-scene {
   margin: 0;
   display: grid;
   gap: 0.4rem;
 }
 
-.santa-scene svg {
+.journey-scene svg {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 0.8rem;
   border: 1px solid var(--border);
-  background: linear-gradient(var(--santa-sky-top), var(--santa-sky-bottom));
+  background: linear-gradient(var(--journey-sky-top), var(--journey-sky-bottom));
 }
 
-.santa-sky {
-  fill: transparent;
+.journey-orb {
+  fill: var(--journey-orb);
+  opacity: var(--journey-orb-opacity);
 }
 
-.santa-moon {
-  fill: #fff3b0;
-  opacity: var(--santa-star-opacity);
+.journey-sky-star {
+  fill: var(--journey-star);
+  opacity: var(--journey-star-opacity);
 }
 
-.santa-sky-star {
-  fill: var(--santa-star);
-  opacity: var(--santa-star-opacity);
-}
-
-.santa-snow {
-  fill: var(--santa-snow);
-  stroke: var(--santa-snow-edge);
+.journey-ground {
+  fill: var(--journey-ground);
+  stroke: var(--journey-ground-edge);
   stroke-width: 1;
 }
 
-.santa-message {
+.journey-message {
   text-align: center;
   font-weight: 600;
   color: var(--text);
 }
 
 /* House */
-.santa-wall {
+.journey-wall {
   fill: #f3ead9;
   stroke: #b9a98c;
 }
 
-.santa-roof {
+.journey-roof {
   fill: #3d4f99;
 }
 
-.santa-roof-snow {
+.journey-roof-snow {
   fill: #fff;
 }
 
-.santa-chimney {
+.journey-chimney {
   fill: #9c4a4a;
 }
 
-.santa-window {
+.journey-window {
   fill: #ffd75a;
 }
 
-.santa-window-frame {
+.journey-window-frame {
   stroke: #b9a98c;
   stroke-width: 1.5;
 }
 
-.santa-door {
+.journey-door {
   fill: #6e56cf;
 }
 
-.santa-door-knob {
+.journey-door-knob {
   fill: #e2b203;
 }
 
+/* Steps along the way */
+.journey-step {
+  fill: var(--journey-step);
+  transition: fill 0.4s ease;
+}
+
+.journey-step-lit {
+  fill: var(--journey-step-lit);
+}
+
+/* The visitor */
+.journey-rider {
+  transition: transform 1.4s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+
+.journey-bob {
+  animation: journey-bob 2.4s ease-in-out infinite;
+}
+
+.journey-face {
+  fill: #f6d2b8;
+}
+
+.journey-eye {
+  fill: #1b2036;
+}
+
+.journey-wave {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: journey-wave 0.9s ease-in-out infinite alternate;
+}
+
+.journey-flap {
+  transform-box: fill-box;
+  transform-origin: 20% 100%;
+  animation: journey-flap 0.35s ease-in-out infinite alternate;
+}
+
+.journey-swim {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: journey-swim 1.6s ease-in-out infinite alternate;
+}
+
+.journey-swim-fast {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: journey-swim 0.8s ease-in-out infinite alternate;
+}
+
+/* Christmas */
 .santa-wreath {
   fill: none;
   stroke: #2f8f4e;
   stroke-width: 3;
 }
 
-/* Steps along the way */
-.santa-step {
-  fill: var(--santa-step);
-  transition: fill 0.4s ease;
-}
-
-.santa-step-lit {
-  fill: var(--santa-step-lit);
-}
-
-/* Santa, sleigh and reindeer */
-.santa-rider {
-  transition: transform 1.4s cubic-bezier(0.3, 0.8, 0.3, 1);
-}
-
-.santa-bob {
-  animation: santa-bob 2.4s ease-in-out infinite;
-}
-
 .santa-suit,
 .santa-hat {
   fill: #d62f3a;
-}
-
-.santa-face {
-  fill: #f6d2b8;
 }
 
 .santa-beard,
@@ -3793,21 +3876,11 @@ tr.reversed {
   stroke-linecap: round;
 }
 
-.santa-eye {
-  fill: #1b2036;
-}
-
 .santa-arm {
   fill: none;
   stroke: #d62f3a;
   stroke-width: 4.5;
   stroke-linecap: round;
-}
-
-.santa-arm-wave {
-  transform-box: fill-box;
-  transform-origin: 0% 100%;
-  animation: santa-wave 0.9s ease-in-out infinite alternate;
 }
 
 .santa-sack {
@@ -3862,61 +3935,213 @@ tr.reversed {
   stroke-width: 1.5;
 }
 
-/* Present at the door */
 .santa-present-box {
   fill: #e5487a;
 }
 
-.santa-present-ribbon,
-.santa-present-bow {
+.santa-present-ribbon {
   fill: none;
   stroke: #ffd84d;
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
-.santa-sparkles polygon {
+/* New Year */
+.takarabune-cloud circle {
+  fill: #fff;
+  opacity: 0.95;
+}
+
+.takarabune-mast {
+  stroke: #6b5240;
+  stroke-width: 3;
+}
+
+.takarabune-sail {
+  fill: #fffaf0;
+  stroke: #c9b37a;
+  stroke-width: 1;
+}
+
+.takarabune-mark {
+  fill: #c3202e;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.takarabune-pennant {
+  fill: #e5487a;
+}
+
+.takarabune-gold {
+  fill: #e2b203;
+}
+
+.takarabune-hull {
+  fill: #b3263a;
+  stroke: #7d1626;
+  stroke-width: 1;
+}
+
+.takarabune-trim {
+  stroke: #e2b203;
+  stroke-width: 2.5;
+}
+
+.takarabune-envelope {
+  fill: #fde4ee;
+  stroke: #e5487a;
+  stroke-width: 1.2;
+}
+
+.takarabune-band {
+  stroke: #e5487a;
+  stroke-width: 3;
+}
+
+.takarabune-bamboo {
+  stroke: #3f9a5a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.takarabune-pine {
+  fill: #2f7a45;
+}
+
+/* Spring */
+.uguisu-body {
+  fill: #8a9a3e;
+}
+
+.uguisu-belly {
+  fill: #c9d18a;
+}
+
+.uguisu-wing {
+  fill: #6f7d2c;
+}
+
+.uguisu-beak {
+  fill: #4a3b2a;
+}
+
+.uguisu-brow {
+  fill: none;
+  stroke: #e8ecc4;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.uguisu-branch {
+  fill: none;
+  stroke: #6b4a3a;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.uguisu-blossom circle {
+  fill: #f7a8c4;
+}
+
+.uguisu-blossom .uguisu-blossom-heart {
+  fill: #e2b203;
+}
+
+/* Children's Day */
+.koinobori-body {
+  fill: #e5384f;
+  stroke: #a3193a;
+  stroke-width: 1;
+}
+
+.koinobori-scale {
+  fill: none;
+  stroke: #ffd0d8;
+  stroke-width: 1.5;
+}
+
+.koinobori-eye-white {
+  fill: #fff;
+}
+
+.koinobori-mouth {
+  fill: none;
+  stroke: #ffd84d;
+  stroke-width: 2;
+}
+
+.koinobori-helmet {
+  fill: #2c3a73;
+}
+
+.koinobori-horn {
+  fill: none;
+  stroke: #e2b203;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.koinobori-crest {
+  fill: #e2b203;
+}
+
+.koinobori-pole {
+  stroke: #8a7a66;
+  stroke-width: 3;
+}
+
+/* Gift at the door */
+.journey-sparkles polygon {
   fill: #ffd84d;
   opacity: 0.9;
 }
 
-/* Waits for Santa to land (the rider's transition), then drops with a bounce */
-.santa-present-fresh {
-  animation: santa-present-drop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 1.2s both;
+/* Waits for the visitor to arrive (the rider's transition), then drops with a bounce */
+.journey-gift-fresh {
+  animation: journey-gift-drop 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) 1.2s both;
 }
 
-.santa-present-fresh .santa-sparkles polygon {
-  animation: santa-sparkle 0.6s ease-in-out 2s 3 alternate both;
+.journey-gift-fresh .journey-sparkles polygon {
+  animation: journey-sparkle 0.6s ease-in-out 2s 3 alternate both;
 }
 
-/* Snow */
-.santa-snowfall circle {
+/* Weather */
+.journey-weather circle {
+  animation: journey-fall linear infinite;
+}
+
+.journey-weather-snow circle {
   fill: #fff;
   opacity: 0.85;
-  animation: santa-snow linear infinite;
 }
 
-/* Past the deadline: Santa turns round and flies home, the lit steps go out, and only the snow is left */
-.santa-scene-gone svg {
+.journey-weather-petals circle {
+  fill: #f7a8c4;
+  opacity: 0.9;
+}
+
+/* Past the deadline: the visitor turns round and goes home, the lit steps go out */
+.journey-scene-gone svg {
   filter: saturate(0.6);
 }
 
-.santa-scene-gone .santa-journey {
-  animation: santa-fly-home 2.8s ease-in 0.8s both;
+.journey-scene-gone .journey-leaving {
+  animation: journey-go-home 2.8s ease-in 0.8s both;
 }
 
-.santa-scene-gone .santa-step-lit {
-  fill: var(--santa-step);
+.journey-scene-gone .journey-step-lit {
+  fill: var(--journey-step);
   transition: fill 1s ease 2.4s;
 }
 
-@keyframes santa-fly-home {
+@keyframes journey-go-home {
   0% {
     transform: none;
     opacity: 1;
   }
 
-  /* Turn round where he is */
+  /* Turn round where it is */
   18% {
     transform: scale(-1, 1);
     opacity: 1;
@@ -3929,7 +4154,7 @@ tr.reversed {
   }
 }
 
-@keyframes santa-bob {
+@keyframes journey-bob {
   0%,
   100% {
     transform: translateY(0);
@@ -3940,7 +4165,7 @@ tr.reversed {
   }
 }
 
-@keyframes santa-wave {
+@keyframes journey-wave {
   from {
     transform: rotate(-12deg);
   }
@@ -3950,7 +4175,27 @@ tr.reversed {
   }
 }
 
-@keyframes santa-present-drop {
+@keyframes journey-flap {
+  from {
+    transform: rotate(-18deg);
+  }
+
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes journey-swim {
+  from {
+    transform: skewY(-4deg);
+  }
+
+  to {
+    transform: skewY(4deg);
+  }
+}
+
+@keyframes journey-gift-drop {
   from {
     transform: translateY(-70px);
     opacity: 0;
@@ -3966,7 +4211,7 @@ tr.reversed {
   }
 }
 
-@keyframes santa-sparkle {
+@keyframes journey-sparkle {
   from {
     opacity: 0;
   }
@@ -3976,7 +4221,7 @@ tr.reversed {
   }
 }
 
-@keyframes santa-snow {
+@keyframes journey-fall {
   from {
     transform: translateY(0);
   }
@@ -3987,30 +4232,33 @@ tr.reversed {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Santa simply appears at his new place; the present is just there */
-  .santa-rider,
-  .santa-step {
+  /* The visitor simply appears at its new place; the gift is just there */
+  .journey-rider,
+  .journey-step {
     transition: none;
   }
 
-  .santa-bob,
-  .santa-arm-wave,
-  .santa-scene-gone .santa-journey,
-  .santa-present-fresh,
-  .santa-present-fresh .santa-sparkles polygon {
+  .journey-bob,
+  .journey-wave,
+  .journey-flap,
+  .journey-swim,
+  .journey-swim-fast,
+  .journey-scene-gone .journey-leaving,
+  .journey-gift-fresh,
+  .journey-gift-fresh .journey-sparkles polygon {
     animation: none;
   }
 
-  .santa-snowfall {
+  .journey-weather {
     display: none;
   }
 
-  /* Without the flight Santa is simply not there any more */
-  .santa-scene-gone .santa-journey {
+  /* Without the flight the visitor is simply not there any more */
+  .journey-scene-gone .journey-leaving {
     opacity: 0;
   }
 
-  .santa-scene-gone .santa-step-lit {
+  .journey-scene-gone .journey-step-lit {
     transition: none;
   }
 }

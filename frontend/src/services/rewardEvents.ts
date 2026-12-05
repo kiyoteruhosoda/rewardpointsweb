@@ -36,10 +36,22 @@ export interface RewardEvent {
   look: EventLook
 }
 
-/** Plain sticker slots, or Santa coming closer with each sticker (task #1153). */
-export type EventLook = 'stickers' | 'santa'
+/**
+ * Someone who comes one step closer with each sticker and brings a gift at the end (task #1153,
+ * ADR-0066). In the order of the year's events, starting with Christmas.
+ */
+export type JourneyLook = 'santa' | 'takarabune' | 'uguisu' | 'koinobori'
 
-export const EVENT_LOOKS: readonly EventLook[] = ['stickers', 'santa']
+/** Plain sticker slots, or one of the "someone is coming" looks. */
+export type EventLook = 'stickers' | JourneyLook
+
+export const EVENT_LOOKS: readonly EventLook[] = [
+  'stickers',
+  'santa',
+  'takarabune',
+  'uguisu',
+  'koinobori',
+]
 
 export interface RewardEventBoard {
   ledger_id: number

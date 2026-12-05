@@ -14,8 +14,8 @@
  * Cards past their deadline (ADR-0043) don't show "complete" and show the stickers dimmed. If a
  * parent extends the deadline, stickers can be added again.
  *
- * A card with the Santa look (task #1153) shows Santa coming closer above the same slots; the slots
- * stay the one place to tap.
+ * A card with a "someone is coming" look (task #1153) shows the visitor coming closer above the same
+ * slots; the slots stay the one place to tap.
  */
 import type { CSSProperties } from 'react'
 
@@ -25,7 +25,7 @@ import type { RewardEvent } from '../services/rewardEvents'
 import { gridColumns, stickerLook } from '../services/stickerSheet'
 import { ActionButton } from './ActionButton'
 import { EventDeadline } from './EventDeadline'
-import { SantaScene } from './SantaScene'
+import { JourneyScene } from './JourneyScene'
 import { Hanko, Sticker } from './StickerArt'
 
 /** The action currently pressed. Spinner only on the pressed button. */
@@ -114,8 +114,9 @@ export function RewardEventCard({
         )}
       </div>
 
-      {event.look === 'santa' && (
-        <SantaScene
+      {event.look !== 'stickers' && (
+        <JourneyScene
+          look={event.look}
           count={count}
           goal={event.goal_count}
           completed={completed}

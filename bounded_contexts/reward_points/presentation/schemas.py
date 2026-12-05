@@ -157,7 +157,7 @@ class RewardEventResponse(BaseModel):
     deadline: date | None
     # Past the deadline without being filled (the server judges by the family's day boundary)
     is_expired: bool
-    # How the card is drawn: "stickers" or "santa" (task #1153)
+    # How the card is drawn: "stickers" or a visitor such as "santa" (task #1153, ADR-0066)
     look: EventLook
 
 
