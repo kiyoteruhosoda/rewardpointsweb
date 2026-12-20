@@ -20,6 +20,7 @@ from bounded_contexts.display_devices.infrastructure.display_devices_models impo
     DisplayCredentialRecord,
     DisplayPairingRecord,
 )
+from shared.kernel.database.purge import purge_expired
 
 
 class SqlDisplayPairingRepository(IDisplayPairingRepository):
@@ -63,7 +64,7 @@ class SqlDisplayPairingRepository(IDisplayPairingRepository):
         self._session.flush()
 
     def delete_expired_before(self, moment: datetime) -> None:
-        self._session.execute(delete(DisplayPairingRecord).where(DisplayPairingRecord.expires_at < moment))
+        purge_expired(self._session, delete(DisplayPairingRecord).where(DisplayPairingRecord.expires_at < moment))
 
     def _require(self, pairing_id: int) -> DisplayPairingRecord:
         row = self._session.get(DisplayPairingRecord, pairing_id)

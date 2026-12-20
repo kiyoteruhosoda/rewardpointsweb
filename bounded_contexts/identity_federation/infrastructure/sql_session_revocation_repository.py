@@ -17,6 +17,7 @@ from bounded_contexts.identity_federation.domain.value_objects.federated_login i
 from bounded_contexts.identity_federation.infrastructure.identity_federation_models import (
     FederatedSessionRevocationRecord,
 )
+from shared.kernel.database.purge import purge_expired
 from shared.kernel.timestamps import utcnow
 
 
@@ -26,8 +27,9 @@ class SqlSessionRevocationRepository:
 
     def record(self, revocation: SessionRevocation) -> bool:
         """Keep a record. If the same ``jti`` already exists, ``False`` (ignored as a resend)."""
-        self.session.execute(
-            delete(FederatedSessionRevocationRecord).where(FederatedSessionRevocationRecord.expires_at < utcnow())
+        purge_expired(
+            self.session,
+            delete(FederatedSessionRevocationRecord).where(FederatedSessionRevocationRecord.expires_at < utcnow()),
         )
         if self.session.get(FederatedSessionRevocationRecord, revocation.jti) is not None:
             return False
