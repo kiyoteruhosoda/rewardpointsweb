@@ -18,6 +18,7 @@ from bounded_contexts.identity_federation.domain.exceptions import (
 from bounded_contexts.identity_federation.infrastructure.identity_federation_models import (
     SsoLoginSessionRecord,
 )
+from shared.kernel.database.purge import purge_expired
 from shared.kernel.timestamps import utcnow
 
 
@@ -28,7 +29,7 @@ class SqlSsoLoginSessionRepository:
     def issue(self, session: SsoLoginSession) -> SsoLoginSession:
         # Records that never came back (the user closed the IdP screen, etc.) would keep
         # piling up if left alone. Expired ones are cleaned up on every issue.
-        self.session.execute(delete(SsoLoginSessionRecord).where(SsoLoginSessionRecord.expires_at < utcnow()))
+        purge_expired(self.session, delete(SsoLoginSessionRecord).where(SsoLoginSessionRecord.expires_at < utcnow()))
         self.session.add(
             SsoLoginSessionRecord(
                 state=session.state,
