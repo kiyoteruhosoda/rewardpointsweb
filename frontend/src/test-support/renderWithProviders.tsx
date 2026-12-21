@@ -43,7 +43,7 @@ interface Options {
   /** Path of the route definition. Matches anything by default. */
   path?: string
   /** Observes logout (used by screens that verify the re-login prompt). */
-  logout?: () => void
+  logout?: () => Promise<void>
   /** SSO exchange (replaced for screens that receive the return from the IdP). */
   loginWithSsoTicket?: (ticket: string) => Promise<string>
   /** The user's family. Defaults to not belonging to any family. */
@@ -61,7 +61,7 @@ interface Options {
 
 function authValueOf(
   scopes: string[],
-  logout: () => void,
+  logout: () => Promise<void>,
   loginWithSsoTicket: (ticket: string) => Promise<string>,
 ): AuthValue {
   return {
@@ -90,7 +90,7 @@ export function renderWithProviders(ui: ReactElement, options: Options = {}): Re
     scopes = [],
     route = '/',
     path = '*',
-    logout = () => undefined,
+    logout = () => Promise.resolve(),
     loginWithSsoTicket = () => Promise.resolve('/'),
     family = null,
     familyFailed = false,

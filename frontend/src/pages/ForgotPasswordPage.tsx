@@ -13,9 +13,10 @@
 import { useState, type SubmitEvent } from 'react'
 
 import { ActionButton } from '../components/ActionButton'
+import { useToast } from '../components/ToastNotification'
 import { usePendingAction } from '../hooks/usePendingAction'
 import { useI18n } from '../i18n'
-import { api } from '../services/api'
+import { api, errorMessageKey } from '../services/api'
 
 interface Outcome {
   status: 'accepted' | 'mail_unavailable'
@@ -28,13 +29,19 @@ const OUTCOME_MESSAGE: Record<Outcome['status'], string> = {
 
 export function ForgotPasswordPage() {
   const { t } = useI18n()
+  const { notify } = useToast()
   const [username, setUsername] = useState('')
   const [outcome, setOutcome] = useState<Outcome['status'] | null>(null)
 
   const [submit, submitting] = usePendingAction(async (e: SubmitEvent) => {
     e.preventDefault()
-    const response = await api.post<Outcome>('/api/auth/forgot-password', { username })
-    setOutcome(response.status)
+    try {
+      const response = await api.post<Outcome>('/api/auth/forgot-password', { username })
+      setOutcome(response.status)
+    } catch (error) {
+      // Stay on the form so the request can be sent again (a 429 used to show nothing)
+      notify('error', t(errorMessageKey(error)))
+    }
   })
 
   return (

@@ -56,7 +56,7 @@ function authValueOf(scopes: string[]): AuthValue {
     login: () => Promise.resolve(),
     loginWithPasskey: () => Promise.resolve(),
     loginWithSsoTicket: () => Promise.resolve('/'),
-    logout: () => undefined,
+    logout: () => Promise.resolve(),
     refreshMe: () => Promise.resolve(),
     hasScope: (...codes: string[]) => codes.every((code) => scopes.includes(code)),
   }

@@ -5,6 +5,7 @@ import { ActionButton } from '../components/ActionButton'
 import { PasskeyDomainNotice } from '../components/PasskeyDomainNotice'
 import { useToast } from '../components/ToastNotification'
 import { usePendingAction } from '../hooks/usePendingAction'
+import { useReportError } from '../hooks/useReportError'
 import { useI18n } from '../i18n'
 import { api, errorMessageKey } from '../services/api'
 import type { RelyingPartySettings } from '../services/relyingParty'
@@ -40,6 +41,7 @@ interface SaveResult {
 export function ConfigPage() {
   const { t } = useI18n()
   const { notify } = useToast()
+  const reportError = useReportError()
   const { hasScope } = useAuth()
   const [items, setItems] = useState<SettingItem[]>([])
   const [edits, setEdits] = useState<Record<string, unknown>>({})
@@ -52,8 +54,8 @@ export function ConfigPage() {
     })
 
   useEffect(() => {
-    void reload()
-  }, [])
+    void reload().catch(reportError)
+  }, [reportError])
 
   const [save, saving] = usePendingAction(async () => {
     // Saving can be rejected by the server (when a combination of settings is invalid).
@@ -69,12 +71,17 @@ export function ConfigPage() {
   })
 
   const [requestRestart, restarting] = usePendingAction(async () => {
-    await api.post('/api/admin/system/restart', {
-      scopes: pendingRestart?.scopes ?? null,
-      reason: 'system settings changed',
-    })
-    setPendingRestart(null)
-    notify('success', t('config.restartRequested'))
+    try {
+      await api.post('/api/admin/system/restart', {
+        scopes: pendingRestart?.scopes ?? null,
+        reason: 'system settings changed',
+      })
+      setPendingRestart(null)
+      notify('success', t('config.restartRequested'))
+    } catch (error) {
+      // Keep the notice so the restart can be requested again
+      notify('error', t(errorMessageKey(error)))
+    }
   })
 
   const setValue = (key: string, value: unknown) => {

@@ -11,9 +11,12 @@
  */
 import { Link } from 'react-router-dom'
 
+import { usePendingAction } from '../hooks/usePendingAction'
 import { useI18n } from '../i18n'
 import { useAuth } from '../store/AuthContext'
+import { ActionButton } from './ActionButton'
 import { NAV_ID } from './Sidebar'
+import { useToast } from './ToastNotification'
 
 interface Props {
   navOpen: boolean
@@ -34,6 +37,16 @@ function initialOf(name: string): string {
 export function Header({ navOpen, onToggleNav }: Props) {
   const { t } = useI18n()
   const { user, logout } = useAuth()
+  const { notify } = useToast()
+  // Busy until the server took the sign-out: the screen turns signed out only then (task #1387)
+  const [signOut, signingOut] = usePendingAction(async () => {
+    try {
+      await logout()
+    } catch {
+      // The server was not reached (still signed in)
+      notify('error', t('logout.failed'))
+    }
+  })
 
   return (
     <header className="header">
@@ -65,7 +78,9 @@ export function Header({ navOpen, onToggleNav }: Props) {
               </span>
               <span className="header-account-name">{user.username}</span>
             </Link>
-            <button onClick={logout}>{t('nav.logout')}</button>
+            <ActionButton type="button" pending={signingOut} onClick={signOut}>
+              {t('nav.logout')}
+            </ActionButton>
           </>
         )}
       </div>

@@ -79,11 +79,12 @@ from bounded_contexts.identity_federation.domain.exceptions import (
     InvalidLogoutTokenError,
     SsoLinkSessionMismatchError,
     SsoNotConfiguredError,
+    SsoTicketNotFoundError,
 )
 from bounded_contexts.identity_federation.domain.value_objects.sso_callback import (
     SsoCallback,
 )
-from bounded_contexts.identity_federation.presentation import dependencies, renewal
+from bounded_contexts.identity_federation.presentation import dependencies, handoff_cookie, renewal
 from bounded_contexts.identity_federation.presentation.schemas import (
     FederatedLinkResponse,
     SsoLinkStartResponse,
@@ -94,7 +95,7 @@ from bounded_contexts.identity_federation.presentation.schemas import (
 from presentation.fastapi.dependencies.auth import (
     get_active_principal,
     get_current_principal_or_none,
-    get_person_principal,
+    get_settled_principal,
     set_access_token_cookie,
 )
 from presentation.fastapi.schemas.auth import StatusResponse
@@ -288,7 +289,10 @@ def _complete_login(callback: SsoCallback, tools: _CallbackTools) -> RedirectRes
     except IdentityFederationError as error:
         return _failed(error.code)
     _log_account_changes(handoff.account)
-    return _redirect(f"{HANDOFF_SCREEN}?ticket={quote(handoff.ticket)}")
+    response = _redirect(f"{HANDOFF_SCREEN}?ticket={quote(handoff.ticket)}")
+    # Only this browser may redeem the ticket (ADR-0069 §4)
+    handoff_cookie.issue(response, handoff.ticket, path=router.prefix)
+    return response
 
 
 def _log_account_changes(account: ResolvedAccountDto) -> None:
@@ -327,6 +331,9 @@ def _renewal_result(result: renewal.RenewalResult, ticket: str | None = None) ->
     """Go to the result page (drop the passphrase cookie and mark the response as frameable only by our own origin)."""
     response = _redirect(renewal.result_location(result, ticket))
     renewal.allow_same_origin_framing(response)
+    if ticket is not None:
+        # The frame's browser is the one that may redeem it, as for a sign-in (ADR-0069 §4)
+        handoff_cookie.issue(response, ticket, path=router.prefix)
     return response
 
 
@@ -352,7 +359,8 @@ def _complete_link(callback: SsoCallback, tools: _CallbackTools) -> RedirectResp
 @router.post("/link/start", response_model=SsoLinkStartResponse)
 def start_link(
     *,
-    principal: Annotated[AuthenticatedPrincipal, Depends(get_person_principal)],
+    # A link is a new entrance: the same gate as adding a passkey (ADR-0069 §2)
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_settled_principal)],
     use_case: Annotated[StartSsoLink, Depends(dependencies.start_sso_link)],
     response: Response,
 ) -> SsoLinkStartResponse:
@@ -399,7 +407,7 @@ def describe_link(
 @router.delete("/link", response_model=StatusResponse)
 def remove_link(
     *,
-    principal: Annotated[AuthenticatedPrincipal, Depends(get_person_principal)],
+    principal: Annotated[AuthenticatedPrincipal, Depends(get_settled_principal)],
     use_case: Annotated[UnlinkFederatedIdentity, Depends(dependencies.unlink_federated_identity)],
     db: DbDep,
 ) -> StatusResponse:
@@ -464,10 +472,20 @@ def _continued_user(
     return continued_user_of(credentials.credentials)
 
 
+def _ticket_of_this_browser(body: SsoTicketRequest, request: Request) -> SsoTicketRequest:
+    """The presented ticket, once the browser has shown it is the one that received it
+    (ADR-0069 §4). Refused like an unknown ticket otherwise, **before** it is redeemed: a
+    stranger must not be able to use it up either."""
+    if not handoff_cookie.holds(request.cookies, body.ticket):
+        logger.warning("sso_ticket_from_another_browser")
+        raise SsoTicketNotFoundError
+    return body
+
+
 @router.post("/token", response_model=SsoSessionResponse)
 def exchange_ticket(
     *,
-    body: SsoTicketRequest,
+    body: Annotated[SsoTicketRequest, Depends(_ticket_of_this_browser)],
     response: Response,
     db: DbDep,
     use_case: Annotated[ExchangeSsoTicket, Depends(dependencies.exchange_sso_ticket)],
@@ -484,6 +502,7 @@ def exchange_ticket(
     is unreadable, it enters as a new login.
     """
     session = use_case.execute(ticket=body.ticket)
+    handoff_cookie.clear(response, body.ticket, path=router.prefix)
     user = db.get(User, session.user_id)
     if user is None or not user.is_active:
         raise HTTPException(

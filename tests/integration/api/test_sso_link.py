@@ -226,3 +226,35 @@ def test_an_absent_acr_does_not_become_a_new_entrance_either(
     headers = _sign_in(sso_client)
 
     assert _callback(sso_client, _start_link(sso_client, headers)) == ("/security?sso_link_error=sso_acr_not_satisfied")
+
+
+def _set_admin(engine: sa.Engine, *, is_active: bool = True, must_change_password: bool = False) -> None:
+    session: Session = sessionmaker(bind=engine, expire_on_commit=False)()
+    user = session.scalars(sa.select(User).where(User.username == master_data.DEFAULT_ADMIN_USERNAME)).one()
+    user.is_active = is_active
+    user.must_change_password = must_change_password
+    session.commit()
+    session.close()
+
+
+def test_a_suspended_user_may_not_link_or_unlink_an_idp(sso_client: TestClient, engine: sa.Engine) -> None:
+    """A link is an entrance: the same gate as adding a passkey (ADR-0069 §2). The access token in
+    hand still verifies, so only re-reading the row stops it."""
+    headers = _sign_in(sso_client)
+    _callback(sso_client, _start_link(sso_client, headers))
+    _set_admin(engine, is_active=False)
+
+    assert sso_client.post("/api/auth/sso/link/start", headers=headers).status_code == 401
+    assert sso_client.delete("/api/auth/sso/link", headers=headers).status_code == 401
+
+
+def test_a_temporary_password_may_not_link_or_unlink_an_idp(sso_client: TestClient, engine: sa.Engine) -> None:
+    """Set after the token was issued: the token still says no, the row says yes (ADR-0069 §2)."""
+    headers = _sign_in(sso_client)
+    _callback(sso_client, _start_link(sso_client, headers))
+    _set_admin(engine, must_change_password=True)
+
+    started = sso_client.post("/api/auth/sso/link/start", headers=headers)
+    assert started.status_code == 403
+    assert started.json()["detail"]["error"] == "password_change_required"
+    assert sso_client.delete("/api/auth/sso/link", headers=headers).status_code == 403

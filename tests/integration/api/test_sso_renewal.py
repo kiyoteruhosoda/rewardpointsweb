@@ -250,3 +250,40 @@ def test_an_expired_token_carries_the_session_only_within_the_window(sso_client:
         "/api/auth/sso/token", json={"ticket": result["ticket"], "continuing": True}, headers=_bearer_of(stale)
     )
     assert exchanged.status_code == 200
+
+
+def _ticket_cookies(response: Any) -> list[str]:
+    return [value for name, value in response.headers.multi_items() if name == "set-cookie" and "sso_ho_" in value]
+
+
+def test_a_ticket_is_redeemed_only_by_the_browser_it_was_handed_to(sso_client: TestClient, parent: int) -> None:
+    """The ticket travels in a URL; on its own it signs nobody in (ADR-0069 §4)."""
+    start = sso_client.get("/api/auth/sso/login", params={"redirect_to": "/families"})
+    callback = sso_client.get(
+        "/api/auth/sso/callback", params={"code": "authorization-code", "state": _state_of(start.headers["location"])}
+    )
+    ticket = parse_qs(urlparse(callback.headers["location"]).query)["ticket"][0]
+    assert any("HttpOnly" in header for header in _ticket_cookies(callback))
+
+    with TestClient(sso_client.app) as stranger:
+        refused = stranger.post("/api/auth/sso/token", json={"ticket": ticket})
+        assert refused.status_code == 401
+        assert refused.json()["detail"]["error"] == "sso_ticket_invalid"
+        assert "access_token" not in stranger.cookies
+
+    # The stranger did not use it up
+    assert sso_client.post("/api/auth/sso/token", json={"ticket": ticket}).status_code == 200
+
+
+def test_a_renewal_ticket_is_redeemed_only_by_the_frame_it_was_handed_to(sso_client: TestClient, parent: int) -> None:
+    """The result page carries the ticket in its URL too (ADR-0069 §4)."""
+    renewed = _renew(sso_client)
+    result = _result_of(renewed)
+    assert _ticket_cookies(renewed)
+
+    with TestClient(sso_client.app) as stranger:
+        refused = stranger.post("/api/auth/sso/token", json={"ticket": result["ticket"], "continuing": True})
+        assert refused.status_code == 401
+
+    exchanged = sso_client.post("/api/auth/sso/token", json={"ticket": result["ticket"], "continuing": True})
+    assert exchanged.status_code == 200
