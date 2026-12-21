@@ -18,6 +18,8 @@ describe('sanitizeRedirectTo', () => {
     ['//evil.example/'],
     ['/\\evil.example/'],
     ['/families\r\nSet-Cookie: x'],
+    ['/\t/evil.example/'],
+    ['/\u0000families'],
     [`/${'a'.repeat(255)}`],
   ])('falls back to landing for external, malformed or too long values (%j)', (candidate) => {
     expect(sanitizeRedirectTo(candidate)).toBe('/')

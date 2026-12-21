@@ -55,7 +55,11 @@ export interface AuthValue {
   loginWithPasskey: () => Promise<void>
   /** Sign in with the exchange ticket attached on return from the IdP. Returns the return path. */
   loginWithSsoTicket: (ticket: string) => Promise<string>
-  logout: () => void
+  /**
+   * Sign out. Rejects when the server could not be reached: the access-token cookie is still
+   * valid then, so the caller must say so instead of leaving a screen that only looks signed out.
+   */
+  logout: () => Promise<void>
   refreshMe: () => Promise<void>
   hasScope: (...codes: string[]) => boolean
 }
@@ -166,8 +170,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return session.redirect_to
   }
 
-  const logout = () => {
-    void api.post('/api/auth/logout').catch(() => undefined)
+  /**
+   * Sign out.
+   *
+   * ⚠ **The screen turns signed out only after the server took the sign-out** (task #1387).
+   * The access-token cookie is httpOnly, so only the server can drop it. Clearing the local copies
+   * first left that cookie behind when the request was lost (a broken connection, or leaving the
+   * page meanwhile): `/me` still answered from it on the next load, behind a screen that had said
+   * signed out. The caller shows the button as busy meanwhile (`usePendingAction`).
+   *
+   * ⚠ **A sign-out that never reached the server is not a sign-out.** On a network error or a 5xx
+   * nothing local changes and the promise rejects so the caller reports it. A 4xx is an answer
+   * from the server and counts as signed out.
+   */
+  const logout = async () => {
+    try {
+      await api.post('/api/auth/logout')
+    } catch (error) {
+      if (!(error instanceof ApiError) || error.status >= SERVER_ERROR) throw error
+    }
     clearTokens()
     setUser(null)
     // The IdP SSO session persists, so opening login must not re-enter without a tap (ADR-0052)

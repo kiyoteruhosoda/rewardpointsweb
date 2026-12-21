@@ -77,9 +77,15 @@ export function FamilyPage() {
     try {
       await families.approveIndependence(family.id)
       notify('success', t('families.independence.approved'))
-      logout()
     } catch (error) {
       notify('error', t(errorMessageKey(error)))
+      return
+    }
+    try {
+      await logout()
+    } catch {
+      // Approved, but the sign-out did not reach the server (still signed in; task #1387)
+      notify('error', t('logout.failed'))
     }
   })
 

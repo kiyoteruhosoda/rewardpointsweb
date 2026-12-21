@@ -4,6 +4,7 @@ import { ActionButton } from '../components/ActionButton'
 import { useToast } from '../components/ToastNotification'
 import { usePendingAction } from '../hooks/usePendingAction'
 import { usePendingRows } from '../hooks/usePendingRows'
+import { useReportError } from '../hooks/useReportError'
 import { useSessionValue } from '../hooks/useSessionDraft'
 import { useI18n } from '../i18n'
 import { api, errorMessageKey } from '../services/api'
@@ -26,6 +27,7 @@ type RowAction = 'update' | 'removal'
 export function RolesPage() {
   const { t } = useI18n()
   const { notify } = useToast()
+  const reportError = useReportError()
   const [roles, setRoles] = useState<Role[]>([])
   const [permissions, setPermissions] = useState<Permission[]>([])
   // Keep the draft across the login round trip (ADR-0058)
@@ -35,14 +37,14 @@ export function RolesPage() {
   const reload = () => api.get<Role[]>('/api/admin/roles').then(setRoles)
 
   useEffect(() => {
-    void reload()
+    void reload().catch(reportError)
     void api
       .get<Permission[]>('/api/admin/permissions')
       .then(setPermissions)
       .catch(() => {
         setPermissions([])
       })
-  }, [])
+  }, [reportError])
 
   const [create, creating] = usePendingAction(async () => {
     if (!name.trim()) return

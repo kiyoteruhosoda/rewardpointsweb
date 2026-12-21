@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 
 import App from './App'
 import { AppUpdatePrompt } from './components/AppUpdatePrompt'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { MaintenanceGate } from './components/MaintenanceScreen'
 import { ToastProvider } from './components/ToastNotification'
 import { I18nProvider } from './i18n'
@@ -27,16 +28,19 @@ function render(settings: UiSettings) {
     <StrictMode>
       <I18nProvider settings={settings}>
         <ThemeProvider settings={settings}>
-          <AuthProvider>
-            <ToastProvider>
-              {/* Show the new-version notice at the very top of every screen (ADR-0059).
-                  Place it before the screens so the bar sits above the header. */}
-              <AppUpdatePrompt watch={watchForUpdate} />
-              <BrowserRouter>
-                <App />
-              </BrowserRouter>
-            </ToastProvider>
-          </AuthProvider>
+          {/* A render error anywhere below shows a reload screen instead of a blank page */}
+          <ErrorBoundary>
+            <AuthProvider>
+              <ToastProvider>
+                {/* Show the new-version notice at the very top of every screen (ADR-0059).
+                    Place it before the screens so the bar sits above the header. */}
+                <AppUpdatePrompt watch={watchForUpdate} />
+                <BrowserRouter>
+                  <App />
+                </BrowserRouter>
+              </ToastProvider>
+            </AuthProvider>
+          </ErrorBoundary>
         </ThemeProvider>
       </I18nProvider>
     </StrictMode>,

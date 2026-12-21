@@ -15,6 +15,7 @@ import { PasswordField } from '../components/PasswordField'
 import { useToast } from '../components/ToastNotification'
 import { usePendingAction } from '../hooks/usePendingAction'
 import { usePendingRows } from '../hooks/usePendingRows'
+import { useReportError } from '../hooks/useReportError'
 import { useSessionValue } from '../hooks/useSessionDraft'
 import { useI18n } from '../i18n'
 import { api, errorMessageKey } from '../services/api'
@@ -107,6 +108,7 @@ function RoleCheckboxes({ user, roles, disabled, onToggle }: RoleCheckboxesProps
 export function UsersPage() {
   const { t } = useI18n()
   const { notify } = useToast()
+  const reportError = useReportError()
   const [users, setUsers] = useState<User[]>([])
   const [roles, setRoles] = useState<Role[]>([])
   // Keep unfinished input across the login round trip (ADR-0058). Passwords are never kept
@@ -120,14 +122,14 @@ export function UsersPage() {
   const reload = () => api.get<User[]>('/api/admin/users').then(setUsers)
 
   useEffect(() => {
-    void reload()
+    void reload().catch(reportError)
     void api
       .get<Role[]>('/api/admin/roles')
       .then(setRoles)
       .catch(() => {
         setRoles([])
       })
-  }, [])
+  }, [reportError])
 
   const [create, creating] = usePendingAction(async (e: SubmitEvent) => {
     e.preventDefault()

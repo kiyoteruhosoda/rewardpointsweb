@@ -27,6 +27,12 @@ def test_keeps_paths_inside_the_application(value: str) -> None:
         # Some browsers treat it as /
         "/\\phishing.example",
         "javascript:alert(1)",
+        # Browsers drop tabs and line breaks: these read as //phishing.example (task #1387)
+        "/\t/phishing.example",
+        "/\n/phishing.example",
+        "/\r/phishing.example",
+        "/families\x00",
+        "/families\x7f",
     ],
 )
 def test_falls_back_to_the_entrance_for_anything_else(value: str | None) -> None:

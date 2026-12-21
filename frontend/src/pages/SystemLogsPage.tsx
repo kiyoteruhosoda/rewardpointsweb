@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { useReportError } from '../hooks/useReportError'
 import { useI18n } from '../i18n'
 import { api } from '../services/api'
 
@@ -18,11 +19,13 @@ export function SystemLogsPage() {
   const { t } = useI18n()
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [level, setLevel] = useState('')
+  const reportError = useReportError()
 
   useEffect(() => {
     const query = level ? `?level=${level}` : ''
-    void api.get<LogEntry[]>(`/api/admin/logs${query}`).then(setLogs)
-  }, [level])
+    // The previous entries stay on a failure; without the toast it would be silent
+    void api.get<LogEntry[]>(`/api/admin/logs${query}`).then(setLogs).catch(reportError)
+  }, [level, reportError])
 
   return (
     <div className="card">
