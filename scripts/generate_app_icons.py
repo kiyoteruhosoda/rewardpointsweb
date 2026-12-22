@@ -2,6 +2,7 @@
 
 The motif is "a family (2 adults and 2 children) and the reward star they have earned". This
 script builds both the SVG and the PNGs from the same coordinates, so their shapes always match.
+The PNGs are drawn and written with the standard library only (ADR-0070).
 
     uv run python scripts/generate_app_icons.py
 
@@ -15,10 +16,13 @@ To change colours or layout, edit the constants here, run it, and commit the 5 f
 from __future__ import annotations
 
 import math
+import struct
+import zlib
+from collections.abc import Iterator
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
-
-from PIL import Image, ImageDraw
+from typing import Protocol
 
 OUT = Path(__file__).resolve().parent.parent / "frontend" / "public"
 
@@ -30,8 +34,7 @@ CORNER = 0.20  # Corner radius (ratio of the side length)
 GAP = 0.013  # Background-coloured gap separating overlapping figures
 BELOW = 1.08  # Bodies extend past the bottom edge and are clipped by the rounded corners (no feet)
 
-SUPERSAMPLE = 4  # Draw large, then downscale (PIL's polygon does not anti-alias)
-ARC_STEPS = 64  # Number of segments approximating an arc (PNG only; the SVG uses arc commands)
+SUPERSAMPLE = 4  # Samples per pixel along each axis; a pixel is their average (smooth edges)
 VIEW_BOX = 512  # SVG coordinate system (ratios are multiplied by this when written)
 
 
@@ -71,87 +74,189 @@ def star_points(cx: float, cy: float, radius: float) -> list[tuple[float, float]
     return points
 
 
-def dome_points(x: float, half_width: float, arc_y: float, *, bottom: float) -> list[tuple[float, float]]:
-    """Body outline (semicircular top half; below, a pillar extending past the bottom edge)."""
-    points = [(x - half_width, bottom)]
-    for i in range(ARC_STEPS + 1):
-        angle = math.pi + math.pi * i / ARC_STEPS
-        points.append((x + half_width * math.cos(angle), arc_y + half_width * math.sin(angle)))
-    points.append((x + half_width, bottom))
-    return points
+Span = tuple[float, float]
 
 
-class Canvas:
-    """Takes ratios (0-1) and draws onto a full-size PNG."""
+class Shape(Protocol):
+    """An outline, in the same ratios as the constants above."""
 
-    def __init__(self, size: int, scale: float) -> None:
-        self._px = size * SUPERSAMPLE
-        self._scale = scale
-        self._image = Image.new("RGBA", (self._px, self._px), (0, 0, 0, 0))
-        self._draw = ImageDraw.Draw(self._image)
-        # Extend by the shrink amount so bodies still reach the bottom edge when shrunk (no feet)
-        self.bottom = 0.5 + (BELOW - 0.5) / scale
+    def spans(self, y: float) -> list[Span]:
+        """The stretches of x that are inside the outline on the horizontal line at *y*."""
+        ...
 
-    def _at(self, x: float, y: float) -> tuple[float, float]:
-        """Shrink the whole motif by ``scale`` around the centre (to fit the maskable safe zone)."""
-        return (
-            (0.5 + (x - 0.5) * self._scale) * self._px,
-            (0.5 + (y - 0.5) * self._scale) * self._px,
+
+@dataclass(frozen=True)
+class Circle:
+    x: float
+    y: float
+    r: float
+
+    def spans(self, y: float) -> list[Span]:
+        reach = self.r**2 - (y - self.y) ** 2
+        if reach <= 0:
+            return []
+        half = math.sqrt(reach)
+        return [(self.x - half, self.x + half)]
+
+
+@dataclass(frozen=True)
+class Dome:
+    """Body outline: a semicircular top, then a pillar going down without end (no feet at any scale)."""
+
+    x: float
+    half_width: float
+    arc_y: float
+
+    def spans(self, y: float) -> list[Span]:
+        if y < self.arc_y:
+            return Circle(self.x, self.arc_y, self.half_width).spans(y)
+        return [(self.x - self.half_width, self.x + self.half_width)]
+
+
+@dataclass(frozen=True)
+class Polygon:
+    points: tuple[tuple[float, float], ...]
+
+    def spans(self, y: float) -> list[Span]:
+        """The outline crosses the line an even number of times; the inside is between each pair."""
+        crossings = sorted(
+            ax + (y - ay) / (by - ay) * (bx - ax)
+            for (ax, ay), (bx, by) in pairwise((*self.points, self.points[0]))
+            if (ay > y) != (by > y)
         )
-
-    def background(self, corner: float) -> None:
-        box = (0.0, 0.0, float(self._px - 1), float(self._px - 1))
-        if corner > 0:
-            self._draw.rounded_rectangle(box, radius=corner * self._px, fill=BLUE)
-        else:
-            self._draw.rectangle(box, fill=BLUE)
-
-    def circle(self, cx: float, cy: float, r: float, *, color: str) -> None:
-        x, y = self._at(cx, cy)
-        size = r * self._scale * self._px
-        self._draw.ellipse((x - size, y - size, x + size, y + size), fill=color)
-
-    def polygon(self, points: list[tuple[float, float]], color: str) -> None:
-        self._draw.polygon([self._at(x, y) for x, y in points], fill=color)
-
-    def stroke(self, start: tuple[float, float], end: tuple[float, float], width: float) -> None:
-        px_width = width * self._scale * self._px
-        self._draw.line((self._at(*start), self._at(*end)), fill=STAR, width=round(px_width))
-        for point in (start, end):  # Round caps
-            self.circle(point[0], point[1], width / 2, color=STAR)
-
-    def finish(self, size: int, corner: float) -> Image.Image:
-        """Clip bodies sticking out past the rounded corners, then downscale."""
-        if corner > 0:
-            mask = Image.new("L", (self._px, self._px), 0)
-            ImageDraw.Draw(mask).rounded_rectangle(
-                (0, 0, self._px - 1, self._px - 1), radius=corner * self._px, fill=255
-            )
-            self._image.putalpha(mask)
-        return self._image.resize((size, size), Image.Resampling.LANCZOS)
+        return list(zip(crossings[::2], crossings[1::2], strict=True))
 
 
-def paint(canvas: Canvas, corner: float) -> None:
-    """Draw one image: background -> family (back to front) -> star."""
-    canvas.background(corner)
+@dataclass(frozen=True)
+class RoundedSquare:
+    """The whole icon with its corners rounded."""
+
+    corner: float
+
+    def spans(self, y: float) -> list[Span]:
+        into_corner = max(self.corner - y, y - (1 - self.corner), 0.0)
+        inset = self.corner - math.sqrt(self.corner**2 - into_corner**2)
+        return [(inset, 1 - inset)]
+
+
+@dataclass(frozen=True)
+class Icon:
+    """One PNG to write."""
+
+    filename: str
+    size: int
+    corner: float
+    scale: float = 1.0  # Shrinks the whole motif around the centre (to fit the maskable safe zone)
+
+
+ICONS = (
+    # Regular icons. Launchers show them as is, so round the corners.
+    Icon("pwa-192x192.png", 192, corner=CORNER),
+    Icon("pwa-512x512.png", 512, corner=CORNER),
+    # maskable. Launchers crop it to any shape, so fill to the edges and shrink the motif so the
+    # heads and star fit the safe zone (inner 80%). Bodies still extend to the bottom edge.
+    Icon("pwa-maskable-512x512.png", 512, corner=0.0, scale=0.85),
+    # iOS rounds the corners itself and paints transparency black. Hand it no rounding, no transparency.
+    Icon("apple-touch-icon.png", 180, corner=0.0, scale=0.94),
+)
+
+
+def _person_shapes(person: Person, *, first: bool) -> Iterator[tuple[Shape, str]]:
+    head_gap = Circle(person.head_x, person.head_y, person.head_r + GAP)
+    if not first:  # Cut a background-coloured gap where this overlaps the person behind
+        yield head_gap, BLUE
+        yield Dome(person.body_x, person.body_hw + GAP, person.body_arc_y), BLUE
+    yield Dome(person.body_x, person.body_hw, person.body_arc_y), WHITE
+    yield head_gap, BLUE
+    yield Circle(person.head_x, person.head_y, person.head_r), WHITE
+
+
+def _spark_shapes(start: tuple[float, float], end: tuple[float, float]) -> Iterator[tuple[Shape, str]]:
+    """A line with round caps."""
+    (ax, ay), (bx, by) = start, end
+    half = SPARK_WIDTH / 2
+    length = math.dist(start, end)
+    dx, dy = -(by - ay) / length * half, (bx - ax) / length * half  # From the centre line to its edge
+    yield Polygon(((ax + dx, ay + dy), (bx + dx, by + dy), (bx - dx, by - dy), (ax - dx, ay - dy))), STAR
+    yield Circle(ax, ay, half), STAR
+    yield Circle(bx, by, half), STAR
+
+
+def _motif() -> Iterator[tuple[Shape, str]]:
+    """Family (back to front), then the star. Later shapes cover earlier ones."""
     for index, person in enumerate(FAMILY):
-        if index > 0:  # Cut a background-coloured gap where this overlaps the person behind
-            canvas.circle(person.head_x, person.head_y, person.head_r + GAP, color=BLUE)
-            gap_body = dome_points(person.body_x, person.body_hw + GAP, person.body_arc_y, bottom=canvas.bottom)
-            canvas.polygon(gap_body, BLUE)
-        canvas.polygon(dome_points(person.body_x, person.body_hw, person.body_arc_y, bottom=canvas.bottom), WHITE)
-        canvas.circle(person.head_x, person.head_y, person.head_r + GAP, color=BLUE)
-        canvas.circle(person.head_x, person.head_y, person.head_r, color=WHITE)
-
-    canvas.polygon(star_points(STAR_X, STAR_Y, STAR_R), STAR)
+        yield from _person_shapes(person, first=index == 0)
+    yield Polygon(tuple(star_points(STAR_X, STAR_Y, STAR_R))), STAR
     for start, end in SPARKS:
-        canvas.stroke(start, end, SPARK_WIDTH)
+        yield from _spark_shapes(start, end)
 
 
-def render(size: int, *, corner: float, scale: float = 1.0) -> Image.Image:
-    canvas = Canvas(size, scale)
-    paint(canvas, corner)
-    return canvas.finish(size, corner)
+MOTIF = tuple(_motif())
+# One sample is one byte: an index into PALETTE, or CLEAR outside the rounded corners.
+PALETTE = tuple(bytes.fromhex(color[1:]) for color in (BLUE, WHITE, STAR))
+COLOR_INDEX = {BLUE: 0, WHITE: 1, STAR: 2}
+CLEAR = len(PALETTE)
+
+
+def _fill(line: bytearray, span: Span, value: int) -> None:
+    """Paint the samples whose centres are inside *span* (0-1 across the line)."""
+    count = len(line)
+    first, last = (min(max(math.ceil(x * count - 0.5), 0), count) for x in span)
+    line[first:last] = bytes([value]) * (last - first)
+
+
+def _sample_line(icon: Icon, y: float) -> bytearray:
+    """The samples along the horizontal line at *y* (0-1 down the icon)."""
+    line = bytearray([COLOR_INDEX[BLUE]]) * (icon.size * SUPERSAMPLE)
+    for shape, color in MOTIF:
+        for span in shape.spans(0.5 + (y - 0.5) / icon.scale):
+            left, right = (0.5 + (x - 0.5) * icon.scale for x in span)
+            _fill(line, (left, right), COLOR_INDEX[color])
+    for left, right in RoundedSquare(icon.corner).spans(y):
+        _fill(line, (0.0, left), CLEAR)
+        _fill(line, (right, 1.0), CLEAR)
+    return line
+
+
+def _average(samples: bytes) -> bytes:
+    """RGBA of one pixel: the mean colour of its visible samples, with their share as the opacity."""
+    counts = [samples.count(index) for index in range(len(PALETTE))]
+    visible = sum(counts)
+    if visible == 0:
+        return bytes(4)
+    channels = (
+        round(sum(count * color[channel] for count, color in zip(counts, PALETTE, strict=True)) / visible)
+        for channel in range(3)
+    )
+    return bytes((*channels, round(255 * visible / len(samples))))
+
+
+def render_row(icon: Icon, row: int) -> bytes:
+    """RGBA bytes of one row of pixels."""
+    height = icon.size * SUPERSAMPLE
+    lines = [_sample_line(icon, (row * SUPERSAMPLE + i + 0.5) / height) for i in range(SUPERSAMPLE)]
+    return b"".join(
+        _average(b"".join(line[start : start + SUPERSAMPLE] for line in lines))
+        for start in range(0, height, SUPERSAMPLE)
+    )
+
+
+def _png_chunk(kind: bytes, payload: bytes) -> bytes:
+    body = kind + payload
+    return struct.pack(">I", len(payload)) + body + struct.pack(">I", zlib.crc32(body))
+
+
+def png(icon: Icon) -> bytes:
+    """Draw *icon* and encode it as an 8-bit RGBA PNG."""
+    header = struct.pack(">IIBBBBB", icon.size, icon.size, 8, 6, 0, 0, 0)
+    # The leading zero of each row is its filter type (none)
+    rows = b"".join(b"\x00" + render_row(icon, row) for row in range(icon.size))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", header)
+        + _png_chunk(b"IDAT", zlib.compress(rows, 9))
+        + _png_chunk(b"IEND", b"")
+    )
 
 
 def _svg_dome(person: Person, grow: float) -> str:
@@ -217,15 +322,9 @@ def svg() -> str:
 
 
 def main() -> None:
-    # Regular icons. Launchers show them as is, so round the corners.
-    render(192, corner=CORNER).save(OUT / "pwa-192x192.png")
-    render(512, corner=CORNER).save(OUT / "pwa-512x512.png")
-    # maskable. Launchers crop it to any shape, so fill to the edges and shrink the motif so the
-    # heads and star fit the safe zone (inner 80%). Bodies still extend to the bottom edge.
-    render(512, corner=0.0, scale=0.85).save(OUT / "pwa-maskable-512x512.png")
-    # iOS rounds the corners itself and paints transparency black. Hand it no rounding, no alpha.
-    render(180, corner=0.0, scale=0.94).save(OUT / "apple-touch-icon.png")
-    (OUT / "favicon.svg").write_text(svg())
+    for icon in ICONS:
+        (OUT / icon.filename).write_bytes(png(icon))
+    (OUT / "favicon.svg").write_text(svg(), encoding="utf-8")
     print(f"wrote icons into {OUT}")
 
 

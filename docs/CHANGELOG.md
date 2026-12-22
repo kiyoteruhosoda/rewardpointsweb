@@ -1,3 +1,9 @@
+## 2026-12-22（Pillow を依存から外した。ADR-0070）
+
+- Pillow 13.0.0 の CVE-2026-137940（直した版は未公開）で main の Security Audit が赤になった。使っていたのは開発用の 2 か所だけなので、
+  `types-qrcode` をやめて使う分の型を `stubs/qrcode/` に置き、`scripts/generate_app_icons.py` は標準ライブラリだけで描くようにした。
+- PNG のアイコンは描き直した。図柄・大きさ・色は同じで、変わったのは縁の画素だけ。`favicon.svg` は変わらない。
+
 ## 2026-12-21（kyon/lockbox の見直しで見つかった雛形由来の抜けを塞いだ。ADR-0068・ADR-0069・task #1387）
 
 雛形 fastapitemplate の PR #144（ADR-0113・ADR-0114）を手本に、rewardpointsweb に同じ作りがあるものだけ入れた。
