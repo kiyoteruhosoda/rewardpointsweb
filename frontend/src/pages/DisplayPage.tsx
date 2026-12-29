@@ -26,7 +26,7 @@ import {
 } from '../services/api'
 import { DISPLAY_UPDATE_CHECK_INTERVAL_MS, watchForUpdate } from '../services/appUpdate'
 import { claimPairing, startPairing, type StartedPairing } from '../services/display'
-import { families, parseUtc, type FamilyDetail, type Transaction } from '../services/families'
+import { families, parseUtc, type Transaction } from '../services/families'
 import type { Pet } from '../services/pet'
 
 /** Interval for reloading the board. Records added on a parent's phone appear within 1 minute. */
@@ -59,7 +59,7 @@ function effective(transactions: Transaction[]): Transaction[] {
 async function loadBoard(): Promise<Board | null> {
   const [summary] = await families.list()
   if (!summary) return null
-  const family: FamilyDetail = await families.view(summary.id)
+  const family = await families.view(summary.id)
   const children = await Promise.all(
     family.memberships
       .filter((member) => member.ledger_id !== null)
